@@ -15,13 +15,13 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.pfoot{margin:14px 0 0;padding:20px 18px 12px;background:linear-gradient(180deg,#25495f,#1b3449)}
+.pfoot{position:relative;margin:16px 0 0;padding:16px 16px 10px;background:linear-gradient(180deg,rgba(7,10,24,.62),rgba(7,10,24,.38));clip-path:polygon(3% 0,97% 0,100% 50%,100% 100%,0 100%,0 50%)}.pfoot::before{content:"";position:absolute;top:0;left:6%;right:6%;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 22%,var(--ember) 50%,var(--gold) 78%,transparent)}
 .pf-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pf-logo img{display:block;height:52px;width:auto}
 .pf-soc{display:flex;align-items:center;gap:18px;direction:ltr}
-.pf-soc a{display:block;width:25px;height:25px;color:#fff6e6}.pf-soc svg{width:100%;height:100%;display:block}
-.pf-line{height:1px;background:rgba(255,246,230,.18);margin:14px 0 9px}
-.pf-src{display:block;text-align:center;font-size:10.5px;font-weight:500;color:rgba(246,234,214,.6);text-decoration:none}
+.pf-soc a{display:block;width:25px;height:25px;color:var(--gold)}.pf-soc svg{width:100%;height:100%;display:block}
+.pf-line{height:1px;background:linear-gradient(90deg,transparent,rgba(232,194,122,.45),transparent);margin:13px 0 8px}
+.pf-src{display:block;text-align:center;font-size:10.5px;font-weight:500;color:rgba(246,234,214,.55);text-decoration:none}
 </style>
 </head>
 <body>
