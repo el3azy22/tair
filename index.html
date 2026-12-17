@@ -15,7 +15,6 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#veil{position:fixed;inset:0;background:linear-gradient(180deg,#1b2a4a 0%,#3e5b8c 38%,#b98d5e 62%,#6a4428 82%,#2b1d14 100%);transition:opacity 1.1s ease;pointer-events:none}#veil.off{opacity:0}
 </style>
 </head>
 <body>
@@ -101,7 +100,6 @@ body.bino #release{bottom:250px}
 #howX{display:block;width:100%;margin-top:16px;padding:14px;font-size:16px;font-weight:700;color:#1a1206;background:linear-gradient(180deg,#f3d595,#d08a35);clip-path:polygon(0 50%,5% 0,95% 0,100% 50%,95% 100%,5% 100%)}
 </style>
 <button id="sndBtn" aria-label="الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5v5h3.5L11 18V6L6.5 9.5z" fill="currentColor"/><path class="w" d="M14 9.2a4 4 0 0 1 0 5.6"/><path class="n" d="M16.6 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="x" d="M15 9.5l5 5m0-5l-5 5"/></svg></button><div id="say"></div>
-<div id="veil"></div>
 <section id="menu" data-step="splash">
   <div class="lock"><div class="mark"></div><h1>طير <b>ليوا</b></h1><div class="rule"></div></div>
   <div class="spacer"></div>
@@ -502,7 +500,7 @@ const live={jetT:18,jetAge:99,quads:[],hist:[],lastX:-1e9};
            mk({w:30,d:30,gate:6,cars:[[-11,-6,0,9],[-6.5,-6,0,9],[10,-9,Math.PI/2,8]],tent:[5,6,10,7],shade:[-6,8]}),
            mk({w:40,d:24,gate:8,cars:[[-14,-7,Math.PI/2,9.5],[-3,-7,Math.PI/2,9.5],[8,-7,Math.PI/2,8]],tent:[12,4,8,6],shade:[-4,5]})];
   const cols={F:[0xcdb48c,0xb9a27a,0x8f9a7a,0xe0d6c2],P:[0x6c6458],C:[0xf6f5f1,0xf1ede4,0xe9e4d8,0xffffff],D:[0x23262b],T:[0xece4d2,0xe6dcc6],S:[0xd8cfbd]};
-  const spots=[],field=(x0,z0,ni,nj,dx,dz,skip)=>{for(let i=0;i<ni;i++)for(let j=0;j<nj;j++){if(rnd()<skip)continue;spots.push([x0+i*dx+(rnd()-.5)*16,z0+j*dz+(rnd()-.5)*12,((rnd()*4)|0)*Math.PI/2+(rnd()-.5)*.12,(rnd()*3)|0])}};field(575,205,6,5,78,70,.15);field(-780,430,6,4,80,72,.2);field(-300,335,8,2,80,75,.25);field(250,460,3,4,74,70,.2);
+  const spots=[],field=(x0,z0,ni,nj,dx,dz,skip)=>{for(let i=0;i<ni;i++)for(let j=0;j<nj;j++){if(rnd()<skip)continue;spots.push([x0+i*dx+(rnd()-.5)*16,z0+j*dz+(rnd()-.5)*12,((rnd()*4)|0)*Math.PI/2+(rnd()-.5)*.12,(rnd()*3)|0])}};field(575,205,6,5,78,70,.15);field(-780,430,6,4,80,72,.2);field(250,460,3,4,74,70,.2);
   for(const key of['F','P','C','D','T','S']){const per=V.map(()=>[]);spots.forEach((sp,i)=>per[sp[3]].push(i));
    per.forEach((ids,vi)=>{if(!ids.length)return;const im=new THREE.InstancedMesh(V[vi][key],lam(0xffffff),ids.length),cc=new THREE.Color(),pl=cols[key];ids.forEach((id,k)=>{const [x,z,ry]=spots[id];im.setMatrixAt(k,mat(x,H(x,z)-.05,z,ry));im.setColorAt(k,cc.setHex(pl[(id*7+vi)%pl.length]))});fest.add(im)})}
   // سيارات العزب وحبال الإنارة على السور
@@ -1307,12 +1305,11 @@ if(typeof DeviceOrientationEvent!=='undefined'&&'ontouchstart' in window){const 
 /* مشهد القائمة: الكاميرا تدور حول سفح التل */
 function menuCam(t){const bx=MN.x,bz=MN.z,g=H(bx,bz),by=g+HAND.y,setup=mEl.dataset.step==='setup';falconer.visible=true;lureMan.visible=false;{const M=.55,c=Math.cos(M),n=Math.sin(M),hx=HAND.x*c+HAND.z*n,hz=-HAND.x*n+HAND.z*c,fx=FIST.x*c+FIST.z*n,fz=-FIST.x*n+FIST.z*c;falconer.rotation.y=M;falconer.position.set(bx-hx,g,bz-hz);menuCam.p=[bx-hx+fx,bz-hz+fz,M]}
  bird.position.set(bx,by,bz);bird.rotation.set(.22,Math.PI+Math.sin(t*.5)*.3,Math.sin(t*.8)*.04);perchSet(st.type,!setup);onFist(true);if(unhand)unhand.visible=false;if(perch.hoodG){perch.hoodG.position.set(0,0,0);perch.hoodG.rotation.z=0}perch.position.set(menuCam.p[0],g+FIST.y,menuCam.p[1]);perch.rotation.y=FIST.ry+menuCam.p[2]+Math.sin(t*.5)*.08;flap(bird,t*2,.03,1.35);
- const a=Math.sin(t*.13)*.09,R=setup?4.6:2.9;V.set(bx+Math.sin(a)*R,by+(setup?1.5:.28),bz+Math.cos(a)*R);if(menuCam.snap){cam.position.copy(V);menuCam.snap=0}else cam.position.lerp(V,.06);st.camL.lerp(V.set(bx-(setup?0:.3),by+(setup?1.1:.12),bz),.08);cam.lookAt(st.camL);if(Math.abs(cam.fov-50)>.3){cam.fov=50;cam.updateProjectionMatrix()}sky.position.copy(cam.position);stars.position.copy(cam.position);mtime=t;liveUpd(.016);lifeUpd(.016);
+ const a=Math.sin(t*.13)*.09,R=setup?4.6:2.9;V.set(bx+Math.sin(a)*R,by+(setup?1.5:.28),bz+Math.cos(a)*R);if(!menuCam.ok){menuCam.ok=1;cam.position.copy(V);st.camL.set(bx-(setup?0:.3),by+(setup?1.1:.12),bz)}cam.position.lerp(V,.06);st.camL.lerp(V.set(bx-(setup?0:.3),by+(setup?1.1:.12),bz),.08);cam.lookAt(st.camL);if(Math.abs(cam.fov-50)>.3){cam.fov=50;cam.updateProjectionMatrix()}sky.position.copy(cam.position);stars.position.copy(cam.position);mtime=t;liveUpd(.016);lifeUpd(.016);
  if(night){const tg=droneTgt[st.shape];st.shapeT+=.016;if(st.shapeT>9){st.shapeT=0;st.shape=(st.shape+1)%droneTgt.length}for(let i=0;i<DN*3;i++)dronePos[i]=lerp(dronePos[i],tg[i],.03);droneG.attributes.position.needsUpdate=true}}
 
 pickMode(st.mode);
 const assetsReady=loadAssets().catch(e=>console.error('assets',e));
-assetsReady.then(()=>{menuCam.snap=1;let k=0;const go=()=>{if(++k<4)return requestAnimationFrame(go);$('#veil').classList.add('off')};requestAnimationFrame(go)});
 let last=performance.now(),mt=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(st.phase==='menu'){mt+=dt;menuCam(mt)}else if(st.phase!=='done'&&st.phase!=='foul')update(dt);else idle(dt);sndUpd(dt);renderer.render(scene,cam);if(!TEST)requestAnimationFrame(frame)}
 if(TEST){window.__tair={render:()=>{sky.position.copy(cam.position);renderer.render(scene,cam)},menu:(t,n=1)=>{for(let i=0;i<n;i++){mt+=t/n;menuCam(mt)}renderer.render(scene,cam)},GH,ghostSet,ghostDecode,ghostEncode,replayStart,photoOpen,photoShot,boardOpen,award,netSubmit,PID,sb,get car(){return huntCar},huntRelease,HUNT,TRK,driveStep,setTime,col,colRay,colBird,crowd,movers,get unhand(){return unhand},scene,field,cam,snd,sndInit,sndUpd,say,live,st,inp,start,pickMode,H,RACE,MOREEB,assetsReady,isLoaded:()=>loaded,step(n,dt,draw=true){for(let i=0;i<n;i++){if(st.phase==='menu'){mt+=dt;menuCam(mt)}else if(st.phase!=='done'&&st.phase!=='foul')update(dt);else idle(dt)}if(draw)renderer.render(scene,cam)},launch,finishInfo:()=>st.res};window.__tair.step(1,.016)}
