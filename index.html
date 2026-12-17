@@ -1316,7 +1316,7 @@ addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=clamp((e
 const rel=e=>{if(e.pointerId!==pid)return;pid=null;inp.tx=inp.ty=0;stick.classList.add('hide')};addEventListener('pointerup',rel);addEventListener('pointercancel',rel);
 addEventListener('keydown',e=>{inp.keys[e.key]=1;if(e.key===' '){if(st.phase==='signal')launch()}});addEventListener('keyup',e=>{inp.keys[e.key]=0});
 if(typeof DeviceOrientationEvent!=='undefined'&&'ontouchstart' in window){const tb=$('#tiltBtn');tb.classList.remove('hide');let base=null;
- const on=e=>{if(e.gamma==null)return;if(base==null)base=e.beta;inp.tiltX=clamp(e.gamma/28,-1,1);inp.tiltY=clamp(-(e.beta-base)/24,-1,1)};
+ const dz=(v,d,f)=>{const q=Math.abs(v);return q<d?0:Math.sign(v)*Math.min(1,Math.pow((q-d)/(f-d),1.6))};const on=e=>{if(e.gamma==null)return;if(base==null)base=e.beta;const tx=dz(e.gamma,5,42)*.8,ty=dz(-(e.beta-base),6,40)*.75;inp.tiltX+=(tx-inp.tiltX)*.12;inp.tiltY+=(ty-inp.tiltY)*.12};
  tb.addEventListener('click',async()=>{if(inp.tilt){inp.tilt=false;tb.classList.remove('on');return}try{if(DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()!=='granted')throw 0}addEventListener('deviceorientation',on);base=null;inp.tilt=true;tb.classList.add('on')}catch(err){tb.textContent='الإمالة غير متاحة هني'}})}
 
 /* مشهد القائمة: الكاميرا تدور حول سفح التل */
