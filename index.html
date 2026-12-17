@@ -286,6 +286,112 @@ body.bino #release{bottom:250px}
   </div>
 </section>
 
+<style id="kit">
+/* ── عُدّة الصقّار: أيقونات وأزرار ── */
+.ico{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* زر الصوت: جرس الطير */
+#sndBtn svg{width:22px;height:22px}
+/* زر الرجوع: ريشتين */
+#quit{display:grid;place-items:center;padding:0;color:var(--gold);font-size:0}
+#quit svg{width:22px;height:22px}
+/* بطاقات الأطوار */
+.mode .mi{width:30px;height:30px;margin:0 auto 5px;color:#fff3dc;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.mode.on .mi{color:var(--gold)}
+/* بطاقات الطيور */
+.bird svg{display:block;width:44px;height:36px;margin:0 auto 4px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.bird.on svg{transform:translateY(-1px) scale(1.06)}
+/* أزرار الجلد */
+.lthr{position:relative;color:#f8e2b0!important;text-shadow:0 1px 0 rgba(0,0,0,.65),0 -1px 0 rgba(255,220,160,.12);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+ radial-gradient(120% 140% at 50% 0%,#8a5a34 0%,#6b3f24 45%,#3f2313 100%)!important;
+ box-shadow:inset 0 2px 0 rgba(255,214,150,.18),inset 0 -3px 0 rgba(0,0,0,.35),0 0 30px rgba(232,194,122,.28)!important;transition:transform .09s,filter .09s}
+.lthr:active,.lthr.prs{transform:translateY(1px) scale(.975);filter:brightness(.92)}
+.lthr .stitch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lthr .stitch polygon{fill:none;stroke:#e8c27a;stroke-width:1.6;stroke-dasharray:5 4;opacity:.9;vector-effect:non-scaling-stroke}
+.lthr>span.tx{position:relative}
+.fth{position:fixed;z-index:9999;width:30px;height:30px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));pointer-events:none;color:var(--gold)}
+/* رفّة: حلقة النَفَس */
+#boost{--rc:var(--gold)}
+#boost{background:conic-gradient(var(--rc) calc(var(--st,1)*360deg),rgba(246,234,214,.16) 0)!important;transition:--rc .3s}
+#boost.low{--rc:#e8873a}
+#boost.tired{--rc:#d9412b;animation:tiredP .45s infinite alternate}
+@keyframes tiredP{from{box-shadow:0 0 0 0 rgba(217,65,43,.0)}to{box-shadow:0 0 0 8px rgba(217,65,43,.35)}}
+#boost.tired::before{background:radial-gradient(circle at 35% 30%,#7a4a35,#4a2a1e)!important}
+#boost span{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1}
+#boost span svg{width:26px;height:20px;color:#1a1206}
+#boost.tired span{color:#f6d5c5}#boost.tired span svg{color:#f6d5c5}
+/* عدادات السرعة والمسافة والارتفاع */
+.gauges .g{position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 12px 7px;min-width:92px;background:radial-gradient(120% 120% at 50% 0%,rgba(40,30,18,.78),rgba(7,10,24,.78))!important;border:0!important;clip-path:polygon(10% 0,90% 0,100% 22%,100% 100%,0 100%,0 22%)}
+.gauges .g::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.gauges .g .gi{width:20px;height:20px;color:var(--gold);margin-bottom:2px}
+.gauges .g b{font-size:21px}
+/* المقود والدواسات */
+#pad .st svg.ico{width:40px;height:40px;fill:none;stroke:var(--gold)}
+#pad #pGas{width:60px;height:124px;padding:0;border-radius:10px 10px 16px 16px;background:linear-gradient(90deg,#9aa0a8,#d9dde2 30%,#8b9199 70%,#c6cbd1)!important;box-shadow:0 8px 16px rgba(0,0,0,.5)!important}
+#pad #pGas::before{content:"";position:absolute;inset:5px;border-radius:7px 7px 12px 12px;background:repeating-linear-gradient(180deg,#26282d 0 7px,#111215 7px 11px)}
+#pad #pBrake{width:92px;height:74px;padding:0;border-radius:12px;background:linear-gradient(90deg,#9aa0a8,#d9dde2 30%,#8b9199 70%,#c6cbd1)!important;box-shadow:0 8px 16px rgba(0,0,0,.5)!important}
+#pad #pBrake::before{content:"";position:absolute;inset:5px;border-radius:9px;background:repeating-linear-gradient(180deg,#26282d 0 7px,#111215 7px 11px)}
+#pad #pGas span,#pad #pBrake span{position:relative;background:rgba(7,10,24,.85)!important;color:var(--gold)!important;font-size:12px!important;padding:2px 8px!important;border-radius:6px}
+#pad #pGas span{margin-top:62px}
+/* أزرار النتيجة */
+.acts button:not(.pri){display:flex;align-items:center;justify-content:center;gap:7px}
+.acts button svg{width:19px;height:19px;color:var(--gold);flex:none}
+</style>
+<script>
+(()=>{
+const I={
+ bell:'<svg class="ico" viewBox="0 0 24 24"><path d="M9.5 6.6V4.4"/><path d="M8 8a1.5 1.5 0 0 1 3 0"/><path d="M4.2 13.2a5.3 5.3 0 0 1 10.6 0c0 2.9-2.4 5-5.3 5s-5.3-2.1-5.3-5z" fill="currentColor" fill-opacity=".18"/><path d="M5.9 14.4h7.2"/><circle cx="9.5" cy="16.2" r=".9" fill="currentColor" stroke="none"/><path class="w" d="M17.2 10.7a3.4 3.4 0 0 1 0 4.8"/><path class="n" d="M19.8 8.5a6.4 6.4 0 0 1 0 9.2"/><path class="x" d="M16.6 10.6l4.4 4.4m0-4.4-4.4 4.4"/></svg>',
+ feathers:'<svg class="ico" viewBox="0 0 24 24"><g><path d="M19.6 4.4c-4.6.7-9.7 4.6-12.1 9.9l-.8 3 3-.8c5.3-2.4 9.2-7.5 9.9-12.1z" fill="currentColor" fill-opacity=".22"/><path d="M4.2 19.8 14.6 9.4"/></g><g transform="translate(24 0) scale(-1 1)"><path d="M19.6 4.4c-4.6.7-9.7 4.6-12.1 9.9l-.8 3 3-.8c5.3-2.4 9.2-7.5 9.9-12.1z" fill="currentColor" fill-opacity=".22"/><path d="M4.2 19.8 14.6 9.4"/></g></svg>',
+ race:'<svg class="ico mi" viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="4.6"/><path d="M12 2.6v1.4M10.6 2.6h2.8M12 8.6l1.9-1.9"/><path d="M2.6 19.2c2.6-2.9 6-3.5 8.4-1.8 2.4-1.7 5.8-1.1 8.4 1.8"/><ellipse cx="12" cy="18" rx="1.7" ry="1.1" fill="currentColor"/></svg>',
+ hadad:'<svg class="ico mi" viewBox="0 0 24 24"><path d="M3 14.2c2.6-.6 5 .1 6.8 1.9l2.2-6.6c1.2-2.4 3.2-3.6 5.8-3.4-1 1-1.4 2.2-1.2 3.4l2.6 1.4-2.8.8c-.8 3.4-3.2 5.8-6.8 6.4l-1.8 2.4-.8-2.4c-2 .1-3.6-.9-4-3.9z" fill="currentColor" fill-opacity=".2"/><circle cx="16.4" cy="8.2" r=".6" fill="currentColor" stroke="none"/><path d="M8.6 9.6 6.2 4.8M11 8.4 10.2 3.6"/></svg>',
+ mqnas:'<svg class="ico mi" viewBox="0 0 24 24"><circle cx="7" cy="15.4" r="3.6"/><circle cx="17" cy="15.4" r="3.6"/><path d="M5 12.2 6.4 5.4h2.4l1.2 6.4M19 12.2l-1.4-6.8h-2.4L14 11.8M10.4 13.6h3.2"/><path d="M11.2 21.4l.8-1.4.8 1.4M12 20v-1.2" stroke-width="1.3"/></svg>',
+ free:'<svg class="ico mi" viewBox="0 0 24 24"><circle cx="17.4" cy="8.4" r="2.8" fill="currentColor" fill-opacity=".25"/><path d="M2 19.6c4-4.2 8-5.4 12-3.2 2.6-1.2 5.4-1 8 .4"/><path d="M3.6 8.6c2 .2 3.4 1 4.2 2.4.8-1.4 2.2-2.2 4.2-2.4"/></svg>',
+ wing:'<svg class="ico" viewBox="0 0 26 20"><path d="M1.5 15c3.2-6.6 9.4-11 22.8-12.5-2.2 2-3.4 3.8-4 5.6l-3.4.4 2.4 1.2c-1 2.2-2.6 3.6-5 4.4l-3-.1 1.6 1.6C9 16.6 5.4 16.6 1.5 15z" fill="currentColor" fill-opacity=".25"/></svg>',
+ spd:'<svg class="ico gi" viewBox="0 0 24 24"><path d="M3.6 17.2a8.4 8.4 0 1 1 16.8 0"/><path d="M12 17.2l4.4-5.2"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor" stroke="none"/><path d="M6 10.6l1 .9M12 7.4v1.3M18 10.6l-1 .9"/></svg>',
+ flag:'<svg class="ico gi" viewBox="0 0 24 24"><path d="M6 21V3.6"/><path d="M6 4.2h11l-2.6 3.4L17 11H6" fill="currentColor" fill-opacity=".2"/></svg>',
+ alt:'<svg class="ico gi" viewBox="0 0 24 24"><path d="M2.6 19.6 9 11l4.2 5.2 3-3.4 5.2 6.8z" fill="currentColor" fill-opacity=".2"/><path d="M18.4 9.6V3.2M16 5.4l2.4-2.4 2.4 2.4"/></svg>',
+ wheelL:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.6"/><circle cx="12" cy="13" r="2"/><path d="M4.6 12.2 10 12.6M19.4 12.2 14 12.6M12 15v5.4"/><path d="M8.2 3.4a9.8 9.8 0 0 0-5 3.6"/><path d="M3 4.2l.2 2.8 2.8-.2"/></svg>',
+ replay:'<svg class="ico" viewBox="0 0 24 24"><path d="M4.4 12a7.6 7.6 0 1 0 2.2-5.4"/><path d="M4.2 3.8v3.4h3.4"/><path d="M10.4 9.2v5.6l4.6-2.8z" fill="currentColor"/></svg>',
+ photo:'<svg class="ico" viewBox="0 0 24 24"><path d="M3.4 8.2h3.4l1.6-2.4h7.2l1.6 2.4h3.4v10.4H3.4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>',
+ podium:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 20.4V9.8h6v10.6M3 20.4v-6.6h6M15 16h6v4.4M2 20.4h20"/><path d="M12 4.2l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z" fill="currentColor"/></svg>',
+ share:'<svg class="ico" viewBox="0 0 24 24"><rect x="8.4" y="8.4" width="11.2" height="11.2" rx="2"/><path d="M15.6 8.4V6.4a2 2 0 0 0-2-2H6.4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 2 2h2"/></svg>',
+ tent:'<svg class="ico" viewBox="0 0 24 24"><path d="M2.4 19.6 12 5l9.6 14.6z" fill="currentColor" fill-opacity=".15"/><path d="M12 5v14.6M9 19.6 12 14l3 5.6M12 5 10.6 2.8"/></svg>'
+};
+window.KIT=I;
+const $=s=>document.querySelector(s);
+// الصوت والرجوع
+{const b=$('#sndBtn');if(b)b.innerHTML=I.bell;const q=$('#quit');if(q)q.innerHTML=I.feathers}
+// أيقونات الأطوار
+document.querySelectorAll('.mode').forEach(m=>{const k=m.dataset.m;if(I[k])m.insertAdjacentHTML('afterbegin',I[k])});
+// رفّة
+{const b=$('#boost span');if(b)b.innerHTML=I.wing+'رفّة'}
+// العدادات
+{const g=document.querySelectorAll('.gauges .g');[I.spd,I.flag,I.alt].forEach((s,i)=>{if(g[i])g[i].insertAdjacentHTML('afterbegin',s)})}
+// المقود
+{const l=$('#pLeft'),r=$('#pRight');if(l)l.innerHTML=I.wheelL;if(r){r.innerHTML=I.wheelL;r.querySelector('svg').style.transform='scaleX(-1)'}}
+// أزرار النتيجة
+[['rReplay','replay'],['rPhoto','photo'],['rBoard','podium'],['rShare','share'],['rMenu','tent']].forEach(([id,k])=>{const b=$('#'+id);if(b)b.insertAdjacentHTML('afterbegin',I[k])});
+// أزرار الجلد بخياطة ذهبية تتبع شكل الزر
+function stitch(b){if(!b||b.classList.contains('lthr'))return;b.classList.add('lthr');const t=document.createElement('span');t.className='tx';while(b.firstChild)t.appendChild(b.firstChild);b.appendChild(t);
+ const cp=getComputedStyle(b).clipPath||'';const m=cp.match(/polygon\((.*)\)/);let pts='0,0 100,0 100,100 0,100';if(m)pts=m[1].split(',').map(p=>{const v=p.trim().split(/\s+/).map(x=>parseFloat(x));return v[0]+','+v[1]}).join(' ');
+ const c=pts.split(' ').map(p=>p.split(',').map(Number)),cx=c.reduce((a,p)=>a+p[0],0)/c.length,cy=c.reduce((a,p)=>a+p[1],0)/c.length,W=b.offsetWidth||300,H=b.offsetHeight||56,ix=5/W*100,iy=5/H*100;
+ const inset=c.map(([x,y])=>[x+(x<cx?ix:x>cx?-ix:0)*Math.min(1,Math.abs(x-cx)/30+.4),y+(y<cy?iy:y>cy?-iy:0)]).map(p=>p.map(v=>+v.toFixed(2)).join(',')).join(' ');
+ b.insertAdjacentHTML('beforeend',`<svg class="stitch" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${inset}"/></svg>`)}
+window.KITstitch=stitch;
+const lth=['#enter','#go','#release','#howX','#rAgain'];
+function apply(){lth.forEach(s=>stitch($(s)))}
+// يطبّق لما تبين الأزرار (عشان مقاساتها)
+const ro=new ResizeObserver(es=>es.forEach(e=>{const b=e.target;if(b.offsetWidth>0){b.querySelector('.stitch')?.remove();b.classList.remove('lthr');const t=b.querySelector('.tx');if(t){while(t.firstChild)b.insertBefore(t.firstChild,t);t.remove()}stitch(b)}}));
+lth.forEach(s=>{const b=$(s);if(b)ro.observe(b)});
+// ريش يطير من الزر + هزة خفيفة
+const FT='<svg viewBox="0 0 24 24"><path d="M19.6 4.4c-4.6.7-9.7 4.6-12.1 9.9l-.8 3 3-.8c5.3-2.4 9.2-7.5 9.9-12.1z" fill="currentColor"/><path d="M4.2 19.8 14.6 9.4" stroke="#3f2313" stroke-width="1.2" fill="none"/></svg>';
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;try{navigator.vibrate&&navigator.vibrate(b.id==='boost'?8:12)}catch(_){}
+ if(!b.classList.contains('lthr'))return;for(let i=0;i<2;i++){const f=document.createElement('div');f.className='fth';f.innerHTML=FT;f.style.left=(e.clientX-15)+'px';f.style.top=(e.clientY-15)+'px';document.body.appendChild(f);
+  const dx=(i?1:-1)*(26+Math.random()*26),dy=-(34+Math.random()*30),r=(i?1:-1)*(60+Math.random()*90);
+  f.animate([{transform:'translate(0,0) rotate(0) scale(.6)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${r}deg) scale(1)`,opacity:.9,offset:.55},{transform:`translate(${dx*1.3}px,${dy*.4+24}px) rotate(${r*1.6}deg) scale(.9)`,opacity:0}],{duration:820,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>f.remove()}},{passive:true});
+})();
+</script>
+
 <script src="assets/models.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -951,7 +1057,7 @@ function update(dt){st.t+=dt;if(st.phase==='replay'){replayStep(dt);return}
  else if(st.phase==='signal'){st.react+=dt;st.ph+=dt*3;flap(bird,st.ph,.03,1.35);st.unhood=(st.unhood||0)+dt/.32;unhoodUpd();$('#tClock').textContent=fmt(st.react);if(st.react>3)launch()}
  else if(st.phase==='fly'){
   const g=H(st.x,st.z),alt=st.y-g,px0=st.x,py0=st.y,pz0=st.z;
-  const want=inp.boost||inp.keys.Shift||inp.keys[' '];if(st.tired>0)st.tired-=dt;if(!want&&st.stam>.3)st.lock=0;const boosting=want&&st.stam>.02&&!(st.tired>0)&&!st.lock;st.stam=clamp(st.stam+(boosting?-dt/(m==='race'?4.2+1.6*(st.rdy||55)/100:6.4+2.2*(st.rdy||55)/100):dt/(want?30:(m==='race'?5.5:8))),0,1);if(m==='race'&&boosting&&st.stam<=.001){st.tired=1.6;st.lock=1;say('الطير تعب','خفف الرفّة وخله يرتاح',1400)}st.boosting=boosting;bEl.style.setProperty('--st',st.stam.toFixed(3));bEl.classList.toggle('on',boosting);bEl.classList.toggle('empty',st.stam<.04);
+  const want=inp.boost||inp.keys.Shift||inp.keys[' '];if(st.tired>0)st.tired-=dt;if(!want&&st.stam>.3)st.lock=0;const boosting=want&&st.stam>.02&&!(st.tired>0)&&!st.lock;st.stam=clamp(st.stam+(boosting?-dt/(m==='race'?4.2+1.6*(st.rdy||55)/100:6.4+2.2*(st.rdy||55)/100):dt/(want?30:(m==='race'?5.5:8))),0,1);if(m==='race'&&boosting&&st.stam<=.001){st.tired=1.6;st.lock=1;say('الطير تعب','خفف الرفّة وخله يرتاح',1400)}st.boosting=boosting;bEl.style.setProperty('--st',st.stam.toFixed(3));bEl.classList.toggle('on',boosting);bEl.classList.toggle('empty',st.stam<.04);bEl.classList.toggle('low',st.stam<.3&&!(st.tired>0));bEl.classList.toggle('tired',st.tired>0||!!st.lock);
   if(m==='race'){
    const yawRate=inp.x*.75;st.yaw+=yawRate*dt;st.yaw=clamp(st.yaw,-.9,.9);st.pitch=lerp(st.pitch,inp.y*.42,1-Math.exp(-dt*6));
    const wraw=windAt(st.t),wind=wraw*clamp(.5+alt*.085,.5,1.35);st.windNow=wraw;if(alt<.45){st.touch=.5;if(!st.touched){st.touched=1;st.touchAny=1;say('لمس الأرض','الطير خسر سرعته',1400)}}else if(alt>1)st.touched=0;st.touch=Math.max(0,(st.touch||0)-dt);const fa=(st.touch>0?.72:alt<1.2?.95:alt<3.2?1.035:alt<5?1.0:.97)*(.975+.025*st.rdy/100);
@@ -1290,7 +1396,19 @@ if(!TEST){addEventListener('pointerdown',()=>sndInit(),{passive:true});const mut
 
 /* ───────── الواجهة ───────── */
 st.type=TYPES.find(t=>t.id===store.get('type','js'))||TYPES[0];st.name=store.get('name','');st.mode=store.get('mode','race');$('#fname').value=st.name;
-$('#birds').innerHTML=TYPES.map(t=>`<button class="bird${t===st.type?' on':''}" data-id="${t.id}"><i style="background:${t.sw}"></i><b>${t.n}</b></button>`).join('');
+const hx=n=>'#'+n.toString(16).padStart(6,'0'),shade=(n,k)=>{const r=Math.round(((n>>16)&255)*k),g=Math.round(((n>>8)&255)*k),b=Math.round((n&255)*k);return '#'+[r,g,b].map(v=>Math.min(255,v).toString(16).padStart(2,'0')).join('')};
+function birdSVG(t){const top=hx(t.top),und=hx(t.und),hd=hx(t.head),dk=shade(t.top,.62),ln=shade(t.top,.45);
+ return `<svg viewBox="0 0 44 36"><path d="M11 12.4c-1.8 4.2-1.6 9.4 1.6 13.4 2.2 2.8 5.4 3.8 8.6 3.8l13.6 4.2-5-6.6c.4-5.8-2.2-11.6-7.8-14.4-3.8-1.8-8-1.8-11 -.4z" fill="${top}" stroke="${ln}" stroke-width=".6"/>
+ <path d="M11.4 13.6c-1.4 3.8-1 8.6 1.8 12 2 2.2 4.4 3 7 3-3.4-3.6-5-9.2-4.4-14.2z" fill="${und}"/>
+ <path d="M12.6 15.6l1.2.6M12.4 18.6l1.4.6M12.8 21.6l1.4.5M14 24.4l1.2.4" stroke="${dk}" stroke-width=".9" stroke-linecap="round" opacity=".55"/>
+ <path d="M15.4 12.6c4.8-.4 9.8 2.8 11.8 8.2l4 7.2-6.6-2.4c-5-.6-9-5-9.2-13z" fill="${dk}" stroke="${ln}" stroke-width=".5"/>
+ <path d="M18 15.4c2.6.6 5 2.4 6.4 5M17.4 18.8c2.4.6 4.4 2.2 5.6 4.4" stroke="${top}" stroke-width=".7" fill="none" opacity=".6"/>
+ <circle cx="13.2" cy="8.8" r="5.2" fill="${hd}" stroke="${ln}" stroke-width=".6"/>
+ <path d="M8.4 8.6c-1.8.2-2.8 1.4-2.8 2.8l2-.6.6.2" fill="#c9a24a" stroke="#3a2a14" stroke-width=".6" stroke-linejoin="round"/>
+ ${t.malar?`<path d="M11.6 10.2c.1 1.8.6 3 1.4 3.8" stroke="${shade(t.head,.6)}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`:''}
+ <circle cx="11.6" cy="7.8" r="1.25" fill="#151515"/><circle cx="11.2" cy="7.4" r=".35" fill="#fff"/>
+ <path d="M16 29.4v2.6M19.4 29.8v2.4M14.6 32.2h3M18 32.4h3" stroke="#d9b24a" stroke-width="1.1" stroke-linecap="round"/></svg>`}
+$('#birds').innerHTML=TYPES.map(t=>`<button class="bird${t===st.type?' on':''}" data-id="${t.id}">${birdSVG(t)}<b>${t.n}</b></button>`).join('');
 function bestLine(){const b=store.get('best.'+st.mode+(st.mode==='hadad'?'.'+st.level:''),null);const bm=store.get('best.mqnas',null);if(st.mode==='mqnas'){$('#bestLine').textContent=bm?'أحسن مقناص لك: '+bm.n+' حبارى في '+fmtT(bm.t):'ثلاث دقايق في السيح. دوّر على الحبارى وصيدها';return}$('#bestLine').textContent=st.mode==='free'?'تحليق بدون وقت. طوف على التل والقلاع والمهرجان':b==null?'ما عندك زمن مسجل في هالطور':'أحسن زمن لك: '+fmt(b)+' ث'}
 function pickMode(m){st.mode=m;setTimeout(chalUI,0);store.set('mode',m);document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#lvlBtn').classList.toggle('hide',m!=='hadad');$('#todBtn').classList.toggle('hide',m!=='free');$('#go').textContent=m==='free'?'ابدا التحليق':m==='mqnas'?'ابدا المقناص':'هدّ الطير';bestLine();heatUI();if(st.phase==='menu')setTime(m==='free'?FREE_T():false)}
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)pickMode(b.dataset.m)});
