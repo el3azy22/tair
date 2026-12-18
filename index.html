@@ -299,12 +299,13 @@ body.bino #release{bottom:250px}
 #pShot{color:#1a1206;background:linear-gradient(180deg,#f3d595,#d08a35)!important}
 #rp span{font-size:13px;color:var(--gold);letter-spacing:.5px}
 #rLine3{font-size:12.5px!important;color:var(--gold)!important}
+#rAch{font-size:12px;color:var(--gold);margin-top:4px}#rAch:empty{display:none}body:has(#res:not(.hide)) #achT{opacity:0!important;visibility:hidden}
 </style>
 <section id="res" class="hide">
   <div class="card">
     <h2 id="rTitle"></h2>
     <div class="big" id="rBig"></div>
-    <p id="rLine1"></p><p id="rLine2"></p><p id="rLine3"></p>
+    <p id="rLine1"></p><p id="rLine2"></p><p id="rLine3"></p><p id="rAch"></p>
     <div class="acts">
       <button class="pri chalB hide" id="rChal"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 12.2 20 4.4l-4.6 15.4-4.2-6.1z" fill="currentColor" fill-opacity=".25"/><path d="M11.2 13.7 20 4.4"/></svg><span class="lb">تحدّى خويك</span></button>
       <button class="pri" id="rAgain">مرة ثانية</button>
@@ -1332,7 +1333,7 @@ async function rankLine(mode){const [d,se]=await Promise.all([sb('/rpc/tair_rank
 async function flushPend(){const q=store.get('pend',[]);if(!q.length)return;const keep=[];for(const b of q){if(b.d!==DAYKEY())continue;const {d,...body}=b;const r=await sb('/rpc/tair_submit',body);if(typeof r==='number')store.set('lastid.'+body.p_mode+'.'+d,r);else if(r==null)keep.push(b)}store.set('pend',keep)}
 // الأوسمة
 const ACH=[['first','أول هدّة','هدّيت طيرك أول مرة','١'],['s18','تحت 18','تلواح بأقل من 18 ثانية','١٨'],['s172','نامووس','تلواح بأقل من 17.2 ثانية','★'],['clean','ضربة نظيفة','تلواح ما لمس فيه الطير الأرض','✓'],['off3','ثلاث رسميات','شاركت في 3 أشواط رسمية','٣'],['top10','أول عشرة','دخلت أول عشرة في ترتيب اليوم','١٠'],['beat','سبقت الخيال','غلبت زمن المتصدر أو اللي تحداك','»'],['hadad','صياد الحمام','طيرك صاد الحمامة في الهدد','◆'],['hadadH','الهدد الصعب','طيرك صاد الحمامة في المستوى الصعب','◆◆'],['hb1','أول حبارى','طيرك صاد أول حبارى في المقناص','١'],['hb3','مقناص كامل','طيرك صاد الثلاث حبارى في مقناص واحد','٣'],['forts','جولة القلاع','طرت فوق القلاع الخمس في التحليق الحر','٥'],['days5','صقّار ملازم','لعبت في 5 أيام مختلفة','٥']];
-function award(id){const a=store.get('ach',{});if(a[id])return;a[id]=DAYKEY();store.set('ach',a);const q=ACH.find(x=>x[0]===id);if(!q)return;const t=$('#achT');t.querySelector('i').textContent=q[3];t.querySelector('b').textContent='وسام جديد: '+q[1];t.querySelector('small').textContent=q[2];t.classList.add('on');clearTimeout(award.t);award.t=setTimeout(()=>t.classList.remove('on'),3200)}
+function award(id){const a=store.get('ach',{});if(a[id])return;a[id]=DAYKEY();store.set('ach',a);const q=ACH.find(x=>x[0]===id);if(!q)return;const t=$('#achT');t.querySelector('i').textContent=q[3];t.querySelector('b').textContent='وسام جديد: '+q[1];t.querySelector('small').textContent=q[2];{const ra=$('#rAch');if(ra)ra.textContent=(ra.textContent?ra.textContent+' · ':'وسام جديد: ')+q[1]}t.classList.add('on');clearTimeout(award.t);award.t=setTimeout(()=>t.classList.remove('on'),3200)}
 function achAfter(r){const m=st.mode;if(!r||!r.ok)return;if(m==='race'){if(r.time<18)award('s18');if(r.time<17.2)award('s172');if(!st.touchAny)award('clean');if(store.get('offs',[]).filter(x=>x.t!=null).length>=3)award('off3');if(GH.info&&r.time<GH.info.ms/1000)award('beat')}
  else if(m==='hadad'){award('hadad');if(st.level==='hard')award('hadadH')}else if(m==='mqnas'){award('hb1');if(r.n>=3)award('hb3')}}
 function dayMark(){const d=store.get('days',[]);if(!d.includes(DAYKEY())){d.push(DAYKEY());store.set('days',d.slice(-60))}if(d.length>=5)award('days5')}
@@ -1518,7 +1519,7 @@ st.level=store.get('level','easy')==='hard'?'hard':'easy';const lvb=document.que
 const bOn=e=>{e.preventDefault();inp.boost=true;try{bEl.setPointerCapture(e.pointerId)}catch(_){}},bOff=()=>{inp.boost=false};bEl.addEventListener('pointerdown',bOn);bEl.addEventListener('pointerup',bOff);bEl.addEventListener('pointercancel',bOff);bEl.addEventListener('lostpointercapture',bOff);
 sEl.addEventListener('pointerdown',e=>{e.preventDefault();strike()});addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='e')strike()});
 $('#hTrain').addEventListener('click',()=>{st.official=false;heatUI()});$('#hOff').addEventListener('click',()=>{if(offToday())return;st.official=true;heatUI()});
-function start(){dayMark();$('#menu').classList.add('hide');$('#res').classList.add('hide');$('#hud').classList.remove('hide');$('#place').textContent='';setupMode()}
+function start(){dayMark();$('#menu').classList.add('hide');$('#res').classList.add('hide');$('#rAch').textContent='';$('#hud').classList.remove('hide');$('#place').textContent='';setupMode()}
 const mEl=$('#menu');$('#enter').addEventListener('click',()=>mEl.dataset.step='setup');$('#back').addEventListener('click',()=>mEl.dataset.step='splash');$('#howBtn').addEventListener('click',()=>$('#how').classList.remove('hide'));$('#howX').addEventListener('click',()=>$('#how').classList.add('hide'));
 function toMenu(){if(st.offLive&&st.phase==='fly'){store.set('off.'+DAYKEY(),{t:null,type:st.type.id});const h=store.get('offs',[]);h.push({d:DAYKEY(),t:null,type:st.type.id});store.set('offs',h.slice(-60))}st.offLive=false;st.official=false;setTimeout(heatUI,0);$('#say').classList.remove('on');st.phase='menu';st.sk=null;st.pg=null;st.photo=null;st.fovO=0;$('#photo').classList.add('hide');$('#rp').classList.add('hide');if(GH.mesh)GH.mesh.visible=GH.label.visible=false;st.bino=null;binoEl.classList.remove('on');if(hbMesh)hbMesh.visible=false;padEl.classList.add('hide');lureGot.visible=false;relEl.classList.add('hide');if(huntCar)huntCar.visible=false;pigeon.visible=false;pigeonLook(false);bird.visible=true;mEl.dataset.step='setup';lureMan.visible=false;shadow.visible=false;$('#hud').classList.add('hide');$('#res').classList.add('hide');$('#menu').classList.remove('hide');cue('');bestLine();setTime(st.mode==='free'?FREE_T():false)}
 $('#go').addEventListener('click',start);
