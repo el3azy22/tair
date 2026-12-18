@@ -45,6 +45,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pf-src{display:block;text-align:center;font-size:10.5px;font-weight:500;color:rgba(246,234,214,.55);text-decoration:none}
 .ownNote{display:block;margin:-2px 2px 8px;font-size:10.5px;color:rgba(246,234,214,.55);text-align:right}#oname.locked{color:var(--gold);opacity:.9;background-image:linear-gradient(90deg,rgba(232,194,122,.08),transparent)}
 .acts button.chalB{display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;padding:14px 6px;color:#1a1206;background:linear-gradient(180deg,#fbe3a6,#e0a24a);box-shadow:0 0 24px rgba(232,194,122,.45)}.acts button.chalB svg{width:22px;height:22px;color:#1a1206}
+body.bOpen #sndBtn,body.bOpen #sndHint{display:none!important}#bClose{color:var(--gold)!important;background:rgba(232,194,122,.14)!important;font-size:0!important;display:grid;place-items:center;z-index:2}#bClose svg{width:22px;height:22px}
+#sndHint{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 7px);inset-inline-end:58px;z-index:40;display:flex;align-items:center;gap:6px;padding:5px 12px 6px;font-size:12.5px;font-weight:700;color:#1a1206;background:linear-gradient(180deg,#f3d595,#d08a35);clip-path:polygon(0 50%,8% 0,100% 0,100% 100%,8% 100%);animation:sndP 1.3s ease-in-out infinite;pointer-events:auto}
+@keyframes sndP{0%,100%{transform:translateX(0);opacity:1}50%{transform:translateX(-4px);opacity:.82}}
+#sndBtn.ring{animation:ringB 1.3s ease-in-out infinite}@keyframes ringB{0%,100%{box-shadow:none;filter:none}50%{filter:drop-shadow(0 0 6px rgba(232,194,122,.9))}}
 </style>
 </head>
 <body>
@@ -136,30 +140,32 @@ body.bino #release{bottom:250px}
   <div id="splash">
     <p>هدّ طيرك في ميدان ليوا</p>
     <p class="chalP hide" id="chalP"></p>
-    <button id="enter">ادخل الميدان</button>
+    <p class="sndNote"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9.5v5h3.5L11 18V6L6.5 9.5z" fill="currentColor"/><path d="M14.5 9.5a3.5 3.5 0 0 1 0 5M17 7a7 7 0 0 1 0 10"/></svg>اللعبة فيها صوت · طفّ الصامت وعلّ الصوت</p>
+<button id="enter">ادخل الميدان</button>
     <button id="howBtn">كيف ألعب</button>
   </div>
   <div id="setup">
     <div id="chal" class="hide"><span id="chalT"></span><button id="chalX" aria-label="إلغاء التحدي">×</button></div>
     <div class="modes" id="modes">
-      <button class="mode on" data-m="race"><strong>التلواح</strong><span>سباق 400 متر بالزمن</span></button>
-      <button class="mode" data-m="hadad"><strong>الهدد</strong><span>صِد الحمامة قبل ما ترد</span></button>
-      <button class="mode" data-m="mqnas"><strong>المقناص</strong><span>صِد الحبارى من السيارة</span></button>
-      <button class="mode" data-m="free"><strong>تحليق حر</strong><span>ليوا قبل الغروب</span></button>
+      <button class="mode on" data-m="race"><strong>التلواح</strong></button>
+      <button class="mode" data-m="hadad"><strong>الهدد</strong></button>
+      <button class="mode" data-m="mqnas"><strong>المقناص</strong></button>
+      <button class="mode" data-m="free"><strong>تحليق حر</strong></button>
     </div>
+    <p id="modeDesc" class="modeDesc"></p>
     <div class="heat" id="heat"><div class="seg"><button id="hTrain" class="on">تدريب</button><button id="hOff">الشوط الرسمي</button></div><p id="hInfo"></p><div class="rd"><span id="rdTxt">جاهزية الطير</span><i id="rdBar"></i></div></div>
     <div class="sec">اختر طيرك</div>
     <div class="birds" id="birds"></div>
+    <div class="sec">اسم طيرك واسمك</div>
     <div class="row">
       <input id="fname" maxlength="14" placeholder="اسم طيرك" autocomplete="off">
       <input id="oname" maxlength="22" placeholder="اسم المالك" autocomplete="off">
     </div>
     <small id="ownNote" class="ownNote">اسم المالك يثبت بعد أول شوط رسمي، وما يتغير عقبه</small>
-    <div class="row">
-      <button id="lvlBtn" class="hide">المستوى: سهل</button>
-      <button id="todBtn" class="hide">الوقت: قبل الغروب</button>
-      <button id="tiltBtn" class="hide">تحكم بالإمالة</button>
-    </div>
+    <div class="opt hide" id="todRow"><b>وقت التحليق</b><div class="sg"><button data-t="dusk"><i>☀</i>قبل الغروب</button><button data-t="night"><i>☾</i>ليل المهرجان</button></div></div>
+    <div class="opt hide" id="lvlRow"><b>مستوى الهدد</b><div class="sg"><button data-l="easy">سهل</button><button data-l="hard">صعب</button></div></div>
+    <div class="opt hide" id="tiltRow"><div class="ot"><b>التحكم بالإمالة</b><small id="tiltMsg">حرّك الطير بميلان التلفون</small></div><button id="tiltBtn" class="sw" aria-label="التحكم بالإمالة"><i></i></button></div>
+    
     <div class="gobar"><button id="back" aria-label="رجوع">›</button><button id="go">هدّ الطير</button></div>
     <div class="best" id="bestLine"></div>
     <button class="boardBtn" id="boardBtn"><i>١</i><div><b>الترتيب العام والأوسمة</b><span id="boardPeek">ترتيب اليوم وموسم المهرجان</span></div></button>
@@ -312,6 +318,25 @@ body.bino #release{bottom:250px}
 </section>
 
 <style id="kit">
+.sndNote{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;font-size:12.5px;font-weight:500;color:var(--gold);opacity:.9}
+
+.mode{height:96px!important}.mode.on{height:114px!important}.mode .mi{width:34px!important;height:34px!important;margin-bottom:6px!important}.mode strong{font-size:16px!important}
+.modeDesc{margin:10px 2px 4px;text-align:center;font-size:13.5px;font-weight:500;color:var(--bone);opacity:.9;min-height:20px}
+.sec{font-size:13px!important;margin:18px 2px 8px!important}
+#heat{margin-top:12px!important}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 14px;background:rgba(7,10,24,.5);border:1px solid rgba(232,194,122,.18)}
+.opt b{font-size:14px;font-weight:700;color:var(--bone);white-space:nowrap}
+.opt .ot{display:flex;flex-direction:column;gap:3px;min-width:0}.opt .ot small{font-size:11.5px;color:rgba(246,234,214,.65)}.opt .ot small.err{color:#f0a070}
+.sg{display:flex;gap:6px;flex:1;max-width:250px}
+.sg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;font-size:13px;font-weight:700;color:rgba(246,234,214,.75);background:rgba(246,234,214,.07);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}
+.sg button i{font-style:normal;font-size:15px;color:var(--gold)}
+.sg button.on{color:#1a1206;background:linear-gradient(180deg,#f3d595,#d08a35)}.sg button.on i{color:#1a1206}
+#tiltBtn.sw{flex:none;width:58px;height:32px;padding:0;border-radius:20px;background:rgba(246,234,214,.14)!important;border:0!important;position:relative;clip-path:none!important;transition:background .2s}
+#tiltBtn.sw i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#f6ead6;transition:transform .2s;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#tiltBtn.sw.on{background:linear-gradient(180deg,#f3d595,#d08a35)!important}#tiltBtn.sw.on i{transform:translateX(26px);background:#1a1206}
+.gobar{margin-top:18px!important}
+#ownNote{margin-top:6px!important}
+
 /* ── عُدّة الصقّار: أيقونات وأزرار ── */
 .ico{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* زر الصوت: جرس الطير */
@@ -385,7 +410,7 @@ const I={
 window.KIT=I;
 const $=s=>document.querySelector(s);
 // الصوت والرجوع
-{const b=$('#sndBtn');if(b)b.innerHTML=I.bell;const q=$('#quit');if(q)q.innerHTML=I.feathers}
+{const b=$('#sndBtn');if(b)b.innerHTML=I.bell;const q=$('#quit');if(q)q.innerHTML=I.feathers;const c=$('#bClose');if(c)c.innerHTML=I.feathers}
 // أيقونات الأطوار
 document.querySelectorAll('.mode').forEach(m=>{const k=m.dataset.m;if(I[k])m.insertAdjacentHTML('afterbegin',I[k])});
 // رفّة
@@ -1283,7 +1308,9 @@ function achAfter(r){const m=st.mode;if(!r||!r.ok)return;if(m==='race'){if(r.tim
 function dayMark(){const d=store.get('days',[]);if(!d.includes(DAYKEY())){d.push(DAYKEY());store.set('days',d.slice(-60))}if(d.length>=5)award('days5')}
 // لوحة الترتيب
 const BD={t:'race',s:'day',from:'menu'},bEl2=$('#board');
-function boardOpen(from){BD.from=from;bEl2.classList.remove('hide');$('#bDay').textContent=DAYKEY().split('-').reverse().join('/');boardLoad()}
+function boardClose(){if(bEl2.classList.contains('hide'))return;bEl2.classList.add('hide');document.body.classList.remove('bOpen')}
+addEventListener('popstate',()=>boardClose());
+function boardOpen(from){BD.from=from;bEl2.classList.remove('hide');document.body.classList.add('bOpen');try{history.pushState({b:1},'')}catch(e){}$('#bDay').textContent=DAYKEY().split('-').reverse().join('/');boardLoad()}
 async function boardLoad(){document.querySelectorAll('.btabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===BD.t));document.querySelectorAll('#bScope button').forEach(b=>b.classList.toggle('on',b.dataset.s===BD.s));const L=$('#bList'),M=$('#bMine');$('#bScope').classList.toggle('hide',BD.t==='ach');
  if(BD.t==='ach'){M.classList.add('hide');const a=store.get('ach',{});L.innerHTML='<div class="ach">'+ACH.map(q=>'<div class="'+(a[q[0]]?'got':'')+'"><i>'+q[3]+'</i><b>'+q[1]+'</b><small>'+q[2]+'</small></div>').join('')+'</div><p class="bnote">'+Object.keys(a).length+' من '+ACH.length+' أوسمة</p>';return}
  L.innerHTML='<p class="bnote">يحمّل الترتيب…</p>';M.classList.add('hide');const t=BD.t,sc=BD.s,[rows,mine]=await Promise.all([sb('/rpc/tair_board',{p_mode:t,p_scope:sc,p_lim:30}),sb('/rpc/tair_rank',{p_mode:t,p_scope:sc,p_player:PID})]);if(BD.t!==t||BD.s!==sc)return;
@@ -1294,9 +1321,9 @@ async function boardLoad(){document.querySelectorAll('.btabs button').forEach(b=
 async function challengeLoad(id){const r=await sb('/tair_runs?select=id,name,owner,bird,ms,ghost,mode&id=eq.'+(+id));if(!Array.isArray(r)||!r[0]||r[0].mode!=='race')return false;const s=ghostDecode(r[0].ghost);if(!s)return false;st.challenge={...r[0],s};chalUI();return true}
 function chalUI(){const c=st.challenge,b=$('#chal'),p=$('#chalP');if(!c){b.classList.add('hide');p.classList.add('hide');return}const who=esc(c.owner||c.name);$('#chalT').innerHTML='تحدي: <b>'+who+'</b> وطيره «'+esc(c.name)+'» · '+fmt(c.ms/1000)+' ث<br>سابق خياله في التلواح';p.innerHTML='<b>'+who+'</b> يتحداك في التلواح · '+fmt(c.ms/1000)+' ث';p.classList.remove('hide');b.classList.toggle('hide',st.mode!=='race')}
 $('#chalX').addEventListener('click',()=>{st.challenge=null;ghostClear();chalUI();try{history.replaceState(null,'',location.pathname)}catch(e){}});
-$('#boardBtn').addEventListener('click',()=>boardOpen('menu'));$('#rBoard').addEventListener('click',()=>boardOpen('res'));$('#bClose').addEventListener('click',()=>bEl2.classList.add('hide'));
+$('#boardBtn').addEventListener('click',()=>boardOpen('menu'));$('#rBoard').addEventListener('click',()=>boardOpen('res'));$('#bClose').addEventListener('click',()=>{if(history.state&&history.state.b)history.back();else boardClose()});
 document.querySelectorAll('.btabs button').forEach(b=>b.addEventListener('click',()=>{BD.t=b.dataset.t;boardLoad()}));document.querySelectorAll('#bScope button').forEach(b=>b.addEventListener('click',()=>{BD.s=b.dataset.s;boardLoad()}));
-$('#bList').addEventListener('click',async e=>{const b=e.target.closest('.ch');if(!b)return;b.textContent='…';if(await challengeLoad(b.dataset.id)){bEl2.classList.add('hide');if(st.phase!=='menu')toMenu();mEl.dataset.step='setup';pickMode('race');st.official=false;heatUI();chalUI()}else b.textContent='ما توفر'});
+$('#bList').addEventListener('click',async e=>{const b=e.target.closest('.ch');if(!b)return;b.textContent='…';if(await challengeLoad(b.dataset.id)){boardClose();if(st.phase!=='menu')toMenu();mEl.dataset.step='setup';pickMode('race');st.official=false;heatUI();chalUI()}else b.textContent='ما توفر'});
 async function boardPeek(){const b=await sb('/rpc/tair_board',{p_mode:'race',p_scope:'day',p_lim:1});if(Array.isArray(b)&&b[0])$('#boardPeek').textContent='متصدر اليوم: '+(b[0].owner||b[0].name)+' · '+fmt(b[0].ms/1000)}
 // التصوير
 function photoOpen(){st.photo={a:st.yaw+Math.PI*.75,e:.22,r:st.mode==='mqnas'&&!bird.visible?11:4.2};$('#res').classList.add('hide');$('#hud').classList.add('hide');$('#photo').classList.remove('hide');if(GH.mesh)GH.mesh.visible=GH.label.visible=false}
@@ -1428,6 +1455,7 @@ function sndUpd(dt){if(!snd.ready)return;const L=snd.loop,t=snd.ctx.currentTime,
  if(menu){snd.bellT-=dt;if(snd.bellT<0){snd.bellT=5+Math.random()*6;sfx('bells',.5)}}
 }
 $('#sndBtn').addEventListener('click',e=>{e.stopPropagation();snd.mode=(snd.mode+1)%3;store.set('snd',snd.mode);sndBtn();sndInit();say(SMODES[snd.mode],'',1300)});sndBtn();
+{const sb2=$('#sndBtn');if(!TEST&&snd.mode!==2){sb2.classList.add('ring');addEventListener('pointerdown',()=>sb2.classList.remove('ring'),{once:true,passive:true})}}
 if(!TEST){addEventListener('pointerdown',()=>sndInit(),{passive:true});const mute=on=>{const c=snd.ctx;if(!c||c.state==='closed')return;const g=snd.master.gain,t=c.currentTime;g.cancelScheduledValues(t);if(on){for(const k in snd.opt)try{snd.opt[k].pause()}catch(e){}g.setValueAtTime(0,t);setTimeout(()=>{if(c.state==='running')c.suspend()},80)}else{c.resume();g.setValueAtTime(0,t);g.linearRampToValueAtTime(snd.mode===2?0:1,t+.25)}};
  document.addEventListener('visibilitychange',()=>mute(document.hidden));addEventListener('pagehide',()=>{mute(true);setTimeout(()=>{try{snd.ctx&&snd.ctx.close()}catch(e){}},120)});addEventListener('pageshow',e=>{if(e.persisted&&snd.ctx&&snd.ctx.state==='closed'){snd.ctx=null;sndInit()}})}
 
@@ -1447,15 +1475,15 @@ function birdSVG(t){const top=hx(t.top),und=hx(t.und),hd=hx(t.head),dk=shade(t.t
  <path d="M16 29.4v2.6M19.4 29.8v2.4M14.6 32.2h3M18 32.4h3" stroke="#d9b24a" stroke-width="1.1" stroke-linecap="round"/></svg>`}
 $('#birds').innerHTML=TYPES.map(t=>`<button class="bird${t===st.type?' on':''}" data-id="${t.id}">${birdSVG(t)}<b>${t.n}</b></button>`).join('');
 function bestLine(){const b=store.get('best.'+st.mode+(st.mode==='hadad'?'.'+st.level:''),null);const bm=store.get('best.mqnas',null);if(st.mode==='mqnas'){$('#bestLine').textContent=bm?'أحسن مقناص لك: '+bm.n+' حبارى في '+fmtT(bm.t):'ثلاث دقايق في السيح. دوّر على الحبارى وصيدها';return}$('#bestLine').textContent=st.mode==='free'?'تحليق بدون وقت. طوف على التل والقلاع والمهرجان':b==null?'ما عندك زمن مسجل في هالطور':'أحسن زمن لك: '+fmt(b)+' ث'}
-function pickMode(m){st.mode=m;setTimeout(chalUI,0);store.set('mode',m);document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#lvlBtn').classList.toggle('hide',m!=='hadad');$('#todBtn').classList.toggle('hide',m!=='free');$('#go').textContent=m==='free'?'ابدا التحليق':m==='mqnas'?'ابدا المقناص':'هدّ الطير';bestLine();heatUI();if(st.phase==='menu')setTime(m==='free'?FREE_T():false)}
+function pickMode(m){st.mode=m;setTimeout(chalUI,0);store.set('mode',m);document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#go').textContent=m==='free'?'ابدأ التحليق':m==='mqnas'?'ابدأ المقناص':'هدّ الطير';$('#modeDesc').textContent={race:'سباق ٤٠٠ متر، وأسرع طير يكسب',hadad:'لاحق الحمامة لين يصيدها طيرك',mqnas:'سوق في السيح، دوّر على الحبارى، وهدّ طيرك عليها',free:'طير فوق ليوا وتل مرعب بدون وقت'}[m]||'';$('#todRow').classList.toggle('hide',m!=='free');$('#lvlRow').classList.toggle('hide',m!=='hadad');bestLine();heatUI();if(st.phase==='menu')setTime(m==='free'?FREE_T():false)}
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)pickMode(b.dataset.m)});
 $('#birds').addEventListener('click',e=>{const b=e.target.closest('.bird');if(!b)return;st.type=TYPES.find(t=>t.id===b.dataset.id);store.set('type',st.type.id);document.querySelectorAll('.bird').forEach(x=>x.classList.toggle('on',x===b))});
 $('#fname').addEventListener('input',e=>{st.name=e.target.value.trim();store.set('name',st.name)});
 st.owner=store.get('owner','');$('#oname').value=st.owner;$('#oname').addEventListener('input',e=>{st.owner=e.target.value.trim();store.set('owner',st.owner)});
 function ownerLock(o){if(!o)return;store.set('ownerLock',o);st.owner=o;store.set('owner',o);const i=$('#oname');i.value=o;i.readOnly=true;i.classList.add('locked');const n=$('#ownNote');if(n)n.textContent='اسم المالك ثابت: '+o}
 {const L=store.get('ownerLock','');if(L)ownerLock(L);else if(!TEST)sb('/rpc/tair_owner',{p_player:PID}).then(r=>{if(typeof r==='string'&&r)ownerLock(r)}).catch(()=>{})}
-{const tb=$('#todBtn'),tt=()=>tb.textContent='الوقت: '+(FREE_T()===true?'ليل المهرجان':'قبل الغروب');tt();tb.addEventListener('click',()=>{store.set('tod',FREE_T()===true?'dusk':'night');tt();if(st.phase==='menu'&&st.mode==='free')setTime(FREE_T())})}
-st.level=store.get('level','easy')==='hard'?'hard':'easy';const lvl=$('#lvlBtn'),lvlTxt=()=>lvl.textContent='المستوى: '+LV().n;lvlTxt();lvl.addEventListener('click',()=>{st.level=st.level==='easy'?'hard':'easy';store.set('level',st.level);lvlTxt();bestLine()});
+{const rows=document.querySelectorAll('#todRow button'),tt=()=>rows.forEach(b=>b.classList.toggle('on',(b.dataset.t==='night')===(FREE_T()===true)));tt();rows.forEach(b=>b.addEventListener('click',()=>{store.set('tod',b.dataset.t);tt();if(st.phase==='menu'&&st.mode==='free')setTime(FREE_T())}))}
+st.level=store.get('level','easy')==='hard'?'hard':'easy';const lvb=document.querySelectorAll('#lvlRow button'),lvlTxt=()=>lvb.forEach(b=>b.classList.toggle('on',b.dataset.l===st.level));lvlTxt();lvb.forEach(b=>b.addEventListener('click',()=>{st.level=b.dataset.l;store.set('level',st.level);lvlTxt();bestLine()}));
 const bOn=e=>{e.preventDefault();inp.boost=true;try{bEl.setPointerCapture(e.pointerId)}catch(_){}},bOff=()=>{inp.boost=false};bEl.addEventListener('pointerdown',bOn);bEl.addEventListener('pointerup',bOff);bEl.addEventListener('pointercancel',bOff);bEl.addEventListener('lostpointercapture',bOff);
 sEl.addEventListener('pointerdown',e=>{e.preventDefault();strike()});addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='e')strike()});
 $('#hTrain').addEventListener('click',()=>{st.official=false;heatUI()});$('#hOff').addEventListener('click',()=>{if(offToday())return;st.official=true;heatUI()});
@@ -1475,11 +1503,11 @@ canvas.addEventListener('pointerdown',e=>{if(st.phase==='ready'){cue('فاول',
 addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=clamp((e.clientX-ox)/70,-1,1),dy=clamp((e.clientY-oy)/70,-1,1);inp.tx=dx;inp.ty=-dy;stick.firstElementChild.style.transform=`translate(${dx*33}px,${dy*33}px)`});
 const rel=e=>{if(e.pointerId!==pid)return;pid=null;inp.tx=inp.ty=0;stick.classList.add('hide')};addEventListener('pointerup',rel);addEventListener('pointercancel',rel);
 addEventListener('keydown',e=>{inp.keys[e.key]=1;if(e.key===' '){if(st.phase==='signal')launch()}});addEventListener('keyup',e=>{inp.keys[e.key]=0});
-if(typeof DeviceOrientationEvent!=='undefined'&&'ontouchstart' in window){const tb=$('#tiltBtn');tb.classList.remove('hide');let base=null;
+if(typeof DeviceOrientationEvent!=='undefined'&&'ontouchstart' in window){const tb=$('#tiltBtn'),tm=$('#tiltMsg');$('#tiltRow').classList.remove('hide');let base=null;
  const dz=(v,d,f)=>{const q=Math.abs(v);return q<d?0:Math.sign(v)*Math.min(1,Math.pow((q-d)/(f-d),1.6))};const on=e=>{if(e.gamma==null)return;if(base==null)base=e.beta;const tx=dz(e.gamma,5,42)*.8,ty=dz(-(e.beta-base),6,40)*.75;inp.tiltX+=(tx-inp.tiltX)*.12;inp.tiltY+=(ty-inp.tiltY)*.12};
- let got=0,busy=0;const lab=v=>{tb.classList.toggle('on',v);tb.textContent=v?'الإمالة: شغالة':'تحكم بالإمالة'};
+ let got=0,busy=0;const lab=v=>{tb.classList.toggle('on',v);tm.classList.remove('err');tm.textContent=v?'شغالة: ميّل التلفون يمين ويسار عشان تلف':'حرّك الطير بميلان التلفون'};
  const on2=e=>{if(e.gamma!=null)got=1;on(e)};
- const off=msg=>{inp.tilt=false;inp.tiltX=inp.tiltY=0;removeEventListener('deviceorientation',on2);lab(false);if(msg){tb.textContent=msg;clearTimeout(off.t);off.t=setTimeout(()=>{if(!inp.tilt)lab(false)},2600)}};
+ const off=msg=>{inp.tilt=false;inp.tiltX=inp.tiltY=0;removeEventListener('deviceorientation',on2);lab(false);if(msg){tm.textContent=msg;tm.classList.add('err');clearTimeout(off.t);off.t=setTimeout(()=>{if(!inp.tilt)lab(false)},2600)}};
  tb.addEventListener('click',async()=>{if(busy)return;if(inp.tilt){off();return}busy=1;lab(true);
   try{if(DeviceOrientationEvent.requestPermission){const r=await Promise.race([DeviceOrientationEvent.requestPermission(),new Promise(ok=>setTimeout(()=>ok('timeout'),6000))]);if(r!=='granted'){busy=0;off(r==='timeout'?'ما وصل رد، جرب مرة ثانية':'التلفون ما سمح بالإمالة');return}}
    got=0;base=null;removeEventListener('deviceorientation',on2);addEventListener('deviceorientation',on2);inp.tilt=true;busy=0;
