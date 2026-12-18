@@ -163,6 +163,7 @@ body.bino #release{bottom:250px}
     </div>
     <small id="ownNote" class="ownNote">اسم المالك يثبت بعد أول شوط رسمي، وما يتغير عقبه</small>
     <div class="opt hide" id="todRow"><b>وقت التحليق</b><div class="sg"><button data-t="dusk"><i>☀</i>قبل الغروب</button><button data-t="night"><i>☾</i>ليل المهرجان</button></div></div>
+    <div class="opt hide" id="carRow"><b>سيارتك</b><div class="sg"><button data-c="lc">ستيشن أبيض</button><button data-c="pt">باترول بلاتينيوم أسود</button></div></div>
     <div class="opt hide" id="lvlRow"><b>مستوى الهدد</b><div class="sg"><button data-l="easy">سهل</button><button data-l="hard">صعب</button></div></div>
     <div class="opt hide" id="tiltRow"><div class="ot"><b>التحكم بالإمالة</b><small id="tiltMsg">حرّك الطير بميلان التلفون</small></div><button id="tiltBtn" class="sw" aria-label="التحكم بالإمالة"><i></i></button></div>
     
@@ -319,7 +320,7 @@ body.bino #release{bottom:250px}
 </section>
 
 <style id="kit">
-#boost{bottom:124px!important}#strike{bottom:238px!important}#pad{bottom:112px!important}body:has(#pad:not(.hide)) .gauges{display:none}body:has(#pad:not(.hide)) #pad{bottom:calc(22px + env(safe-area-inset-bottom))!important}
+#boost{bottom:124px!important}#strike{bottom:238px!important}#pad{bottom:112px!important}body:has(#pad:not(.hide)) .gauges{bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:10px;gap:8px}body:has(#pad:not(.hide)) .gauges .g{flex:1;min-width:0;flex-direction:row;justify-content:center;gap:6px;padding:7px 6px 6px;clip-path:polygon(7% 0,93% 0,100% 30%,100% 100%,0 100%,0 30%)}body:has(#pad:not(.hide)) .gauges .g .gi{width:16px;height:16px;margin:0}body:has(#pad:not(.hide)) .gauges .g b{font-size:17px}body:has(#pad:not(.hide)) .gauges .g small{font-size:10px;white-space:nowrap}body:has(#pad:not(.hide)) #pad{bottom:calc(64px + env(safe-area-inset-bottom))!important}
 
 .sndNote{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;font-size:12.5px;font-weight:500;color:var(--gold);opacity:.9}
 
@@ -330,7 +331,7 @@ body.bino #release{bottom:250px}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 14px;background:rgba(7,10,24,.5);border:1px solid rgba(232,194,122,.18)}
 .opt b{font-size:14px;font-weight:700;color:var(--bone);white-space:nowrap}
 .opt .ot{display:flex;flex-direction:column;gap:3px;min-width:0}.opt .ot small{font-size:11.5px;color:rgba(246,234,214,.65)}.opt .ot small.err{color:#f0a070}
-.sg{display:flex;gap:6px;flex:1;max-width:250px}
+.sg{display:flex;gap:6px;flex:1;max-width:250px}#carRow{flex-direction:column;align-items:stretch;gap:8px}#carRow .sg{max-width:none}#carRow .sg button{white-space:nowrap}
 .sg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;font-size:13px;font-weight:700;color:rgba(246,234,214,.75);background:rgba(246,234,214,.07);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}
 .sg button i{font-style:normal;font-size:15px;color:var(--gold)}
 .sg button.on{color:#1a1206;background:linear-gradient(180deg,#f3d595,#d08a35)}.sg button.on i{color:#1a1206}
@@ -450,6 +451,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');i
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=s=>document.querySelector(s), TEST=!!window.__TAIR_TEST;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
@@ -584,7 +586,7 @@ const lightPts=[];
  const line=new THREE.Mesh(new THREE.PlaneGeometry(.12,RACE.len),new THREE.MeshBasicMaterial({color:0xf6ead6,transparent:true,opacity:.35}));line.rotation.x=-Math.PI/2;line.position.set(RACE.x,2.25,(RACE.z0+RACE.z1)/2);fest.add(line);fest.line=line}
 
 /* ───────── ميدان التلواح: أرض مستوية بعيدة عن الجلسات، سياج أبيض، خيمة المجلس الزجاجية، منصة التتويج، وكور الطيور ───────── */
-const field={perches:[]};
+const field={perches:[]};let carEnv=null;const HC={};
 // شبكة الأماكن المشغولة (مخيمات ومواقف) عشان المركبات المتحركة ما تدخل فيها
 const OCC=new Set(),occMark=(x,z,r)=>{for(let a=Math.floor((x-r)/8);a<=Math.floor((x+r)/8);a++)for(let b=Math.floor((z-r)/8);b<=Math.floor((z+r)/8);b++)OCC.add(a+','+b)},occHit=(x,z)=>OCC.has(Math.floor(x/8)+','+Math.floor(z/8));
 {const RX=RACE.x,z0=RACE.z0,z1=RACE.z1,wh=lam(0xf4f2ec),gy=(x,z)=>H(x,z);
@@ -1067,7 +1069,7 @@ async function loadAssets(){
  for(let i=0;i<70;i++){let x,z,ry;if(i<26){const s=i%2?1:-1;x=RACE.x-(34+rnd()*7);z=RACE.z1+i*(RACE.len/26);ry=s>0?-1.57:1.57}else if(i<26+camps.length){const c=camps[i-26];x=c.x-Math.cos(c.ry)*8;z=c.z+Math.sin(c.ry)*8;ry=c.ry+(rnd()-.5)*.6}else{x=(rnd()-.5)*1200;z=-126+rnd()*30;ry=3.14+(rnd()-.5)*.6}
   const o=P(x,z,ry);o.c=new THREE.Color(pal[(rnd()*pal.length)|0]);veh.push(o)}
  if(patrol||jeep||lc){fest.remove(fest.carsProc)}
- if(patrol)fest.add(instGLB(patrol,veh,5.3,{tint:true}));
+ if(patrol)fest.add(instGLB(patrol,veh,5.3,{tint:true}));if(patrol)HC.pt=huntCarBuild(patrol,5.3,true);
  
  
  if(quad){const q=[];for(let i=0;i<10;i++){const x=(rnd()-.5)*900,z=MOREEB.cz+40+rnd()*200;q.push({m:mat(x,H(x,z),z,3.14+(rnd()-.5)*.8,1,1,1,-.78)})}for(let i=0;i<6;i++){const c=camps[i*5];q.push(P(c.x+10,c.z+6,rnd()*6))}fest.add(instGLB(quad,q,2.1))}
@@ -1097,7 +1099,7 @@ async function loadAssets(){
  buildLife(pplTex,patrolLo,X);parkReal(patrolLo,X);
  // تحديث نقاط الإضاءة بعد إضافة أبراج الإنارة
  {const p=[],c=[];for(let i=0;i<lightPts.length;i+=6){p.push(lightPts[i],lightPts[i+1],lightPts[i+2]);c.push(lightPts[i+3],lightPts[i+4],lightPts[i+5])}lpG.setAttribute('position',new THREE.Float32BufferAttribute(p,3));lpG.setAttribute('color',new THREE.Float32BufferAttribute(c,3))}
- if(X.hero||X.lc200)huntCarBuild(X.hero||X.lc200);if(X.houbara)houbaraBuild(X.houbara);colBuild();chunkInstances();loaded=true}
+ if(X.hero||X.lc200){HC.lc=huntCarBuild(X.hero||X.lc200,4.95,false);if(!huntCar)huntCar=HC.lc}if(X.houbara)houbaraBuild(X.houbara);colBuild();chunkInstances();loaded=true}
 const QUAD_RY=0,PIG_RY=0,FAL_PITCH=0.3,MAN_LEN=0.63;
 
 /* صبح السباق وليل المهرجان */
@@ -1129,7 +1131,7 @@ function titleOf(){const h=store.get('offs',[]),ok=h.filter(x=>x.t!=null),best=o
 function heatUI(){const race=st.mode==='race',c=dayCond(),o=offToday(),r=readiness();$('#heat').classList.toggle('hide',!race);if(!race)return;if(o&&st.official)st.official=false;$('#hTrain').classList.toggle('on',!st.official);$('#hOff').classList.toggle('on',!!st.official);$('#hOff').textContent=o?(o.t!=null?'شوط اليوم: '+fmt(o.t)+' ث':'شوط اليوم: ما انحسب'):'الشوط الرسمي';
  const wd='هوا '+(c.dir>0?'من اليمين':'من اليسار')+' '+c.w0.toFixed(1)+' م/ث';$('#hInfo').innerHTML=o?'خلّصت هدّتك الرسمية اليوم. الشوط الياي باجر، والتدريب مفتوح.':st.official?'<b>'+c.type.n+'</b> · '+wd+' · هدّة وحدة بس في اليوم، وزمنها هو اللي ينحسب.':'شوط اليوم: <b>'+c.type.n+'</b> · '+wd+' · درّب طيرك قبل الهدّة الرسمية.';
  $('#rdTxt').textContent='جاهزية الطير '+Math.round(r.v)+'٪ · '+titleOf();$('#rdBar').style.setProperty('--r',r.v+'%');$('#birds').style.opacity=st.official?.45:1;$('#birds').style.pointerEvents=st.official?'none':'';if(st.official){st.type=c.type;document.querySelectorAll('.bird').forEach(x=>x.classList.toggle('on',x.dataset.id===c.type.id))}}
-function setupMode(){ghostPrep();st.sk=null;st.tired=0;st.lock=0;if(pigeon.userData.s0)pigeon.scale.setScalar(pigeon.userData.s0);lure.visible=true;lureGot.visible=false;const m=st.mode;st.cond=dayCond();st.rdy=readiness().v;st.offLive=m==='race'&&!!st.official&&!offToday();st.touch=0;setTime(m==='free'?FREE_T():false);st.t=0;st.v=0;st.roll=0;st.pitch=0;st.res=null;inp.tx=inp.ty=inp.x=inp.y=0;fest.line.visible=m==='race';pigeon.visible=m==='hadad';pigeonLook(false);if(hbMesh)hbMesh.visible=false;if(huntCar)huntCar.visible=m==='mqnas';bird.visible=true;relEl.classList.add('hide');bEl.classList.remove('hide');$('#gAltL').textContent='الارتفاع م';st.pg=st.pg&&m==='hadad'?st.pg:st.pg;st.stam=1;st.dash=0;st.canStrike=false;inp.boost=false;sEl.classList.add('hide');aEl.classList.add('hide');rEl.classList.add('hide');shadow.visible=false;
+function setupMode(){ghostPrep();st.sk=null;st.tired=0;st.lock=0;if(pigeon.userData.s0)pigeon.scale.setScalar(pigeon.userData.s0);lure.visible=true;lureGot.visible=false;const m=st.mode;st.cond=dayCond();st.rdy=readiness().v;st.offLive=m==='race'&&!!st.official&&!offToday();st.touch=0;setTime(m==='free'?FREE_T():false);st.t=0;st.v=0;st.roll=0;st.pitch=0;st.res=null;inp.tx=inp.ty=inp.x=inp.y=0;fest.line.visible=m==='race';pigeon.visible=m==='hadad';pigeonLook(false);if(hbMesh)hbMesh.visible=false;pickHuntCar();if(huntCar)huntCar.visible=m==='mqnas';bird.visible=true;relEl.classList.add('hide');bEl.classList.remove('hide');$('#gAltL').textContent='الارتفاع م';st.pg=st.pg&&m==='hadad'?st.pg:st.pg;st.stam=1;st.dash=0;st.canStrike=false;inp.boost=false;sEl.classList.add('hide');aEl.classList.add('hide');rEl.classList.add('hide');shadow.visible=false;
  scene.remove(bird);bird=makeBird(st.type);scene.add(bird);perchSet(st.type);onFist(m==='race');st.unhood=0;st.reach=0;if(unhand)unhand.visible=false;if(perch.hoodG){perch.hoodG.position.set(0,0,0);perch.hoodG.rotation.z=0}
  if(m==='race'){st.x=RACE.x;st.z=RACE.z0+2;st.y=H(st.x,st.z)+1.45;st.yaw=0;falconer.position.set(RACE.x+HAND.x,H(RACE.x,RACE.z0+2),RACE.z0+2+HAND.z);falconer.rotation.y=Math.PI;falconer.visible=true;lureMan.position.set(RACE.x,H(RACE.x,RACE.z1-6),RACE.z1-6);lureMan.visible=true;st.phase='ready';st.sig=1.6+Math.random()*2.2;cue('استعد','المس الشاشة يوم تطلع الإشارة. «رفّة» على دفعات، ولا تخلّص نَفَس الطير ترا يتعب')}
  else if(m==='hadad'){st.x=0;st.z=520;st.y=H(0,520)+12;st.yaw=-.7;st.v=22;const p=st.pg=(st.pg&&!st.pg.hb&&!st.pg.solo)?st.pg:{v:18};p.x=-55;p.z=455;p.y=st.y+18;p.yaw=Math.atan2(LOFT.x-p.x,-(LOFT.z-p.z));p.pitch=0;p.next=.8;falconer.visible=lureMan.visible=false;st.phase='fly';cue('هدّ!','«رفّة» للسرعة. تابع الدائرة، ويوم تحمر اضغط «انقضّ»');setTimeout(()=>cue(''),2200)}
@@ -1189,8 +1191,14 @@ function houbaraBuild(g){const root=g.scene;root.updateMatrixWorld(true);const b
 function parkReal(patrolLo,X){const S=fest.pkSlots;if(!S||!patrolLo)return;const K=[[patrolLo,5.3,0,1],[X.none,0,0,0]].filter(k=>k[0]&&k[1]),L=K.map(()=>[]),pal=[0xffffff,0xffffff,0xffffff,0xf1eee6,0xe3dccb,0xbfc1c3,0x6d6f73,0x8a8d91,0x9ea2a6,0x7b1c1a,0x2a4677],R=dayRng('park');
  const KF=[],LF=KF.map(()=>[]);S.forEach(sl=>{const [x,z,ry]=sl;let r=R(),k=0;const far=sl.far&&KF.length,KK=far?KF:K,LL=far?LF:L;for(;k<KK.length-1;k++){r-=KK[k][3];if(r<0)break}const ox=(R()-.5)*.7,oz=(R()-.5)*.9;LL[k].push({m:sl.length>3?mat(x,H(x,z)-.08,z,ry,1,1,1,sl[3],sl[4]):mat(x+ox,H(x+ox,z+oz),z+oz,ry+(R()-.5)*.12+(R()<.08?Math.PI:0),1),c:new THREE.Color(KK[k][0]===X.logcl||KK[k][0]===X.xgcl?pal[(R()*5)|0]:pal[(R()*pal.length)|0])})});
  K.forEach((k,i)=>{if(L[i].length)fest.add(instGLB(k[0],L[i],k[1],{tint:true,ry:k[2],double:true}))});KF.forEach((k,i)=>{if(LF[i].length)fest.add(instGLB(k[0],LF[i],k[1],{tint:true,ry:k[2]}))});fest.remove(fest.pk)}
-function huntCarBuild(g){const root=g.scene;root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=4.95/Math.max(sz.x,sz.z);
- huntCar=new THREE.Group();const inner=new THREE.Group();root.traverse(m=>{if(!m.isMesh)return;const mm=new THREE.Mesh(m.geometry,new THREE.MeshLambertMaterial({map:m.material.map||null,color:m.material.color?m.material.color.clone():0xffffff,vertexColors:!!m.geometry.attributes.color}));mm.applyMatrix4(m.matrixWorld);inner.add(mm)});
+// طلاء فخم للسيارة: لمعة وانعكاس على الصبغ والزجاج، وخيار الأسود البلاتينيوم
+function carPaint(m,black){if(!carEnv){const pm=new THREE.PMREMGenerator(renderer);carEnv=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose()}
+ const mat=new THREE.MeshStandardMaterial({map:m.material.map||null,color:m.material.color?m.material.color.clone():0xffffff,vertexColors:!!m.geometry.attributes.color,envMap:carEnv,envMapIntensity:1,metalness:0,roughness:.7});
+ mat.onBeforeCompile=sh=>{sh.uniforms.uBlack={value:black?1:0};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBlack;float pMask,gMask;').replace('#include <color_fragment>','#include <color_fragment>\n{vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),sat=mx-min(c.r,min(c.g,c.b));pMask=smoothstep(.42,.6,mx)*(1.-smoothstep(.08,.17,sat));gMask=1.-smoothstep(.07,.16,mx);diffuseColor.rgb=mix(c,mix(vec3(.95,.94,.91),vec3(.016,.017,.02),uBlack),pMask);}').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.72,.16,pMask),.12,gMask*.85);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(.04,mix(.25,.6,uBlack),pMask);')};
+ mat.customProgramCacheKey=()=>'carPaint'+(black?1:0);return mat}
+function pickHuntCar(){for(const k in HC)HC[k].visible=false;huntCar=HC[store.get('car','lc')]||HC.lc||HC.pt||null;return huntCar}
+function huntCarBuild(g,len=4.95,black=false){const root=g.scene;root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=len/Math.max(sz.x,sz.z);
+ const huntCar=new THREE.Group();const inner=new THREE.Group();root.traverse(m=>{if(!m.isMesh)return;const mm=new THREE.Mesh(m.geometry,carPaint(m,black));mm.applyMatrix4(m.matrixWorld);inner.add(mm)});
  inner.scale.setScalar(k);inner.position.set(-c.x*k,-b.min.y*k,-c.z*k);huntCar.add(inner);huntCar.visible=false;huntCar.userData.nocol=true;scene.add(huntCar);
  // اللوحة الخلفية (أبوظبي 22 22222) وستيكر ليوا على الجامة الخلفية
  huntCar.updateMatrixWorld(true);const rc=new THREE.Raycaster(),hitZ=(y,x=0)=>{rc.set(new THREE.Vector3(x,y,-12),new THREE.Vector3(0,0,1));const h=rc.intersectObject(inner,true)[0];return h};
@@ -1201,7 +1209,7 @@ function huntCarBuild(g){const root=g.scene;root.updateMatrixWorld(true);const b
  let h2=null;for(const y of[1.62,1.55,1.48,1.7])if((h2=hitZ(y)))break;
  // ستيكر الجامة الخلفية: صورة يحطها صاحب الصفحة في assets باسم liwa_sticker.png (خلفيتها شفافة)
  if(h2&&!TEST&&window.TAIR_STICKER)new THREE.TextureLoader().load('assets/liwa_sticker.png',tx=>{tx.colorSpace=THREE.SRGBColorSpace;const w=.5,hh=w*tx.image.height/tx.image.width,m=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));const n=h2.face.normal.clone().transformDirection(h2.object.matrixWorld);m.position.copy(h2.point).addScaledVector(n,.008);m.lookAt(h2.point.clone().add(n));huntCar.add(m)},undefined,()=>{});
- if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ptx.needsUpdate=true})}
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ptx.needsUpdate=true});return huntCar}
 function pigeonLook(on){pigeon.traverse(o=>{if(!o.isMesh)return;if(!o.userData.c0)o.userData.c0=o.material.color.clone();o.material.color.copy(on?new THREE.Color(0xe8cfa0):o.userData.c0)});if(!pigeon.userData.s0)pigeon.userData.s0=pigeon.scale.x;pigeon.scale.setScalar(pigeon.userData.s0*(on?1.45:1));if(pigeon.userData.hy==null){const sv=pigeon.scale.x;pigeon.scale.setScalar(1);pigeon.position.set(0,0,0);pigeon.rotation.set(0,0,0);pigeon.updateMatrixWorld(true);pigeon.userData.hy=-new THREE.Box3().setFromObject(pigeon).min.y;pigeon.scale.setScalar(sv)}}
 function huntSetup(){const R=Math.random;pigeonLook(true);pigeon.visible=false;bird.visible=false;if(huntCar)huntCar.visible=true;falconer.visible=lureMan.visible=false;
  const c=st.car={x:HUNT.x+(R()-.5)*300,z:HUNT.z+HUNT.r*.82/1.12,yaw:0,v:0};st.hT=HUNT_T;st.got=0;st.pick=null;st.trkT=0;st.onTrk=false;st.hb=[];st.pg=null;TRK.n=0;
@@ -1509,13 +1517,14 @@ function birdSVG(t){const top=hx(t.top),und=hx(t.und),hd=hx(t.head),dk=shade(t.t
  <path d="M16 29.4v2.6M19.4 29.8v2.4M14.6 32.2h3M18 32.4h3" stroke="#d9b24a" stroke-width="1.1" stroke-linecap="round"/></svg>`}
 $('#birds').innerHTML=TYPES.map(t=>`<button class="bird${t===st.type?' on':''}" data-id="${t.id}">${birdSVG(t)}<b>${t.n}</b></button>`).join('');
 function bestLine(){const b=store.get('best.'+st.mode+(st.mode==='hadad'?'.'+st.level:''),null);const bm=store.get('best.mqnas',null);if(st.mode==='mqnas'){$('#bestLine').textContent=bm?'أحسن مقناص لك: '+bm.n+' حبارى في '+fmtT(bm.t):'ثلاث دقايق في السيح. دوّر على الحبارى وصيدها';return}$('#bestLine').textContent=st.mode==='free'?'تحليق بدون وقت. طوف على التل والقلاع والمهرجان':b==null?'ما عندك زمن مسجل في هالطور':'أحسن زمن لك: '+fmt(b)+' ث'}
-function pickMode(m){st.mode=m;setTimeout(chalUI,0);store.set('mode',m);document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#go').textContent=m==='free'?'ابدأ التحليق':m==='mqnas'?'ابدأ المقناص':'هدّ الطير';$('#modeDesc').textContent={race:'سباق ٤٠٠ متر، وأسرع طير يكسب',hadad:'لاحق الحمامة لين يصيدها طيرك',mqnas:'سوق في السيح، دوّر على الحبارى، وهدّ طيرك عليها',free:'طير فوق ليوا وتل مرعب بدون وقت'}[m]||'';$('#todRow').classList.toggle('hide',m!=='free');$('#lvlRow').classList.toggle('hide',m!=='hadad');bestLine();heatUI();if(st.phase==='menu')setTime(m==='free'?FREE_T():false)}
+function pickMode(m){st.mode=m;setTimeout(chalUI,0);store.set('mode',m);document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#go').textContent=m==='free'?'ابدأ التحليق':m==='mqnas'?'ابدأ المقناص':'هدّ الطير';$('#modeDesc').textContent={race:'سباق ٤٠٠ متر، وأسرع طير يكسب',hadad:'لاحق الحمامة لين يصيدها طيرك',mqnas:'سوق في السيح، دوّر على الحبارى، وهدّ طيرك عليها',free:'طير فوق ليوا وتل مرعب بدون وقت'}[m]||'';$('#todRow').classList.toggle('hide',m!=='free');$('#lvlRow').classList.toggle('hide',m!=='hadad');$('#carRow').classList.toggle('hide',m!=='mqnas');bestLine();heatUI();if(st.phase==='menu')setTime(m==='free'?FREE_T():false)}
 $('#modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)pickMode(b.dataset.m)});
 $('#birds').addEventListener('click',e=>{const b=e.target.closest('.bird');if(!b)return;st.type=TYPES.find(t=>t.id===b.dataset.id);store.set('type',st.type.id);document.querySelectorAll('.bird').forEach(x=>x.classList.toggle('on',x===b))});
 $('#fname').addEventListener('input',e=>{st.name=e.target.value.trim();store.set('name',st.name)});
 st.owner=store.get('owner','');$('#oname').value=st.owner;$('#oname').addEventListener('input',e=>{st.owner=e.target.value.trim();store.set('owner',st.owner)});
 function ownerLock(o){if(!o)return;store.set('ownerLock',o);st.owner=o;store.set('owner',o);const i=$('#oname');i.value=o;i.readOnly=true;i.classList.add('locked');const n=$('#ownNote');if(n)n.textContent='اسم المالك ثابت: '+o}
 {const L=store.get('ownerLock','');if(L)ownerLock(L);else if(!TEST)sb('/rpc/tair_owner',{p_player:PID}).then(r=>{if(typeof r==='string'&&r)ownerLock(r)}).catch(()=>{})}
+{const cr=document.querySelectorAll('#carRow button'),ct=()=>cr.forEach(b=>b.classList.toggle('on',b.dataset.c===store.get('car','lc')));ct();cr.forEach(b=>b.addEventListener('click',()=>{store.set('car',b.dataset.c);ct()}))}
 {const rows=document.querySelectorAll('#todRow button'),tt=()=>rows.forEach(b=>b.classList.toggle('on',(b.dataset.t==='night')===(FREE_T()===true)));tt();rows.forEach(b=>b.addEventListener('click',()=>{store.set('tod',b.dataset.t);tt();if(st.phase==='menu'&&st.mode==='free')setTime(FREE_T())}))}
 st.level=store.get('level','easy')==='hard'?'hard':'easy';const lvb=document.querySelectorAll('#lvlRow button'),lvlTxt=()=>lvb.forEach(b=>b.classList.toggle('on',b.dataset.l===st.level));lvlTxt();lvb.forEach(b=>b.addEventListener('click',()=>{st.level=b.dataset.l;store.set('level',st.level);lvlTxt();bestLine()}));
 const bOn=e=>{e.preventDefault();inp.boost=true;try{bEl.setPointerCapture(e.pointerId)}catch(_){}},bOff=()=>{inp.boost=false};bEl.addEventListener('pointerdown',bOn);bEl.addEventListener('pointerup',bOff);bEl.addEventListener('pointercancel',bOff);bEl.addEventListener('lostpointercapture',bOff);
