@@ -43,6 +43,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pf-soc a{display:block;width:25px;height:25px;color:var(--gold)}.pf-soc svg{width:100%;height:100%;display:block}
 .pf-line{height:1px;background:linear-gradient(90deg,transparent,rgba(232,194,122,.45),transparent);margin:13px 0 8px}
 .pf-src{display:block;text-align:center;font-size:10.5px;font-weight:500;color:rgba(246,234,214,.55);text-decoration:none}
+.ownNote{display:block;margin:-2px 2px 8px;font-size:10.5px;color:rgba(246,234,214,.55);text-align:right}#oname.locked{color:var(--gold);opacity:.9;background-image:linear-gradient(90deg,rgba(232,194,122,.08),transparent)}
 </style>
 </head>
 <body>
@@ -152,6 +153,7 @@ body.bino #release{bottom:250px}
       <input id="fname" maxlength="14" placeholder="اسم طيرك" autocomplete="off">
       <input id="oname" maxlength="22" placeholder="اسم المالك" autocomplete="off">
     </div>
+    <small id="ownNote" class="ownNote">اسم المالك يثبت بعد أول شوط رسمي، وما يتغير عقبه</small>
     <div class="row">
       <button id="lvlBtn" class="hide">المستوى: سهل</button>
       <button id="todBtn" class="hide">الوقت: قبل الغروب</button>
@@ -1263,8 +1265,8 @@ function raceExtra(dt){if(st.mode==='race'&&(st.phase==='fly'||st.phase==='strik
 // إرسال النتيجة، ونتايج ما وصلت تنرسل في الزيارة الياية
 async function netSubmit(mode,time,score){const body={p_mode:mode,p_player:PID,p_name:(st.name||st.type.n).slice(0,24),p_owner:(st.owner||'').slice(0,24),p_bird:st.type.id,p_ms:Math.round(time*1000),p_score:score,p_ghost:mode==='race'&&st.rec?ghostEncode(st.rec,time):null};
  const el=$('#rLine3');el.textContent='يرسل نتيجتك للترتيب…';const r=await sb('/rpc/tair_submit',body);
- if(typeof r==='number'){store.set('lastid.'+mode+'.'+DAYKEY(),r);st.lastId=r;await rankLine(mode)}
- else if(r&&r.err){el.textContent=r.err==='already'?'شوطك الرسمي لليوم منحسب من قبل':'ما انحسبت النتيجة في الترتيب'}
+ if(typeof r==='number'){store.set('lastid.'+mode+'.'+DAYKEY(),r);st.lastId=r;if(st.owner)ownerLock(st.owner);await rankLine(mode)}
+ else if(r&&r.err){if(r.err==='name taken'){if(mode==='race'){const h=store.get('offs',[]).filter(o=>o.d!==DAYKEY());store.set('offs',h)}el.textContent='اسم المالك «'+st.owner+'» مستخدم من لاعب ثاني. غيّره وهدّ الرسمي من جديد'}else el.textContent=r.err==='already'?'شوطك الرسمي لليوم منحسب من قبل':'ما انحسبت النتيجة في الترتيب'}
  else{const q=store.get('pend',[]);q.push({...body,d:DAYKEY()});store.set('pend',q.slice(-6));el.textContent='ما في نت الحين. النتيجة بتنرسل يوم ترجع للعبة'}}
 async function rankLine(mode){const [d,se]=await Promise.all([sb('/rpc/tair_rank',{p_mode:mode,p_scope:'day',p_player:PID}),sb('/rpc/tair_rank',{p_mode:mode,p_scope:'season',p_player:PID})]);const a=Array.isArray(d)&&d[0],b=Array.isArray(se)&&se[0];
  if(a){$('#rLine3').textContent='ترتيبك اليوم '+a.rk+' من '+a.total+(b?' · في الموسم '+b.rk+' من '+b.total:'');if(a.rk<=10)award('top10')}else $('#rLine3').textContent=''}
@@ -1446,6 +1448,8 @@ $('#modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)
 $('#birds').addEventListener('click',e=>{const b=e.target.closest('.bird');if(!b)return;st.type=TYPES.find(t=>t.id===b.dataset.id);store.set('type',st.type.id);document.querySelectorAll('.bird').forEach(x=>x.classList.toggle('on',x===b))});
 $('#fname').addEventListener('input',e=>{st.name=e.target.value.trim();store.set('name',st.name)});
 st.owner=store.get('owner','');$('#oname').value=st.owner;$('#oname').addEventListener('input',e=>{st.owner=e.target.value.trim();store.set('owner',st.owner)});
+function ownerLock(o){if(!o)return;store.set('ownerLock',o);st.owner=o;store.set('owner',o);const i=$('#oname');i.value=o;i.readOnly=true;i.classList.add('locked');const n=$('#ownNote');if(n)n.textContent='اسم المالك ثابت: '+o}
+{const L=store.get('ownerLock','');if(L)ownerLock(L);else if(!TEST)sb('/rpc/tair_owner',{p_player:PID}).then(r=>{if(typeof r==='string'&&r)ownerLock(r)}).catch(()=>{})}
 {const tb=$('#todBtn'),tt=()=>tb.textContent='الوقت: '+(FREE_T()===true?'ليل المهرجان':'قبل الغروب');tt();tb.addEventListener('click',()=>{store.set('tod',FREE_T()===true?'dusk':'night');tt();if(st.phase==='menu'&&st.mode==='free')setTime(FREE_T())})}
 st.level=store.get('level','easy')==='hard'?'hard':'easy';const lvl=$('#lvlBtn'),lvlTxt=()=>lvl.textContent='المستوى: '+LV().n;lvlTxt();lvl.addEventListener('click',()=>{st.level=st.level==='easy'?'hard':'easy';store.set('level',st.level);lvlTxt();bestLine()});
 const bOn=e=>{e.preventDefault();inp.boost=true;try{bEl.setPointerCapture(e.pointerId)}catch(_){}},bOff=()=>{inp.boost=false};bEl.addEventListener('pointerdown',bOn);bEl.addEventListener('pointerup',bOff);bEl.addEventListener('pointercancel',bOff);bEl.addEventListener('lostpointercapture',bOff);
