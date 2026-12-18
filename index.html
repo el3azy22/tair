@@ -301,7 +301,7 @@ body.bino #release{bottom:250px}
 #pShot{color:#1a1206;background:linear-gradient(180deg,#f3d595,#d08a35)!important}
 #rp span{font-size:13px;color:var(--gold);letter-spacing:.5px}
 #rLine3{font-size:12.5px!important;color:var(--gold)!important}
-#rAch{font-size:12px;color:var(--gold);margin-top:4px}#rAch:empty{display:none}body:has(#res:not(.hide)) #achT{opacity:0!important;visibility:hidden}
+#rAch{font-size:12px;color:var(--gold);margin-top:4px}#rAch:empty{display:none}body.resOn #achT{opacity:0!important;visibility:hidden}
 </style>
 <section id="res" class="hide">
   <div class="card">
@@ -321,7 +321,7 @@ body.bino #release{bottom:250px}
 </section>
 
 <style id="kit">
-#boost{bottom:124px!important}#strike{bottom:238px!important}#pad{bottom:112px!important}body:has(#pad:not(.hide)) .gauges{bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:10px;gap:8px}body:has(#pad:not(.hide)) .gauges .g{flex:1;min-width:0;flex-direction:row;justify-content:center;gap:6px;padding:7px 6px 6px;clip-path:polygon(7% 0,93% 0,100% 30%,100% 100%,0 100%,0 30%)}body:has(#pad:not(.hide)) .gauges .g .gi{width:16px;height:16px;margin:0}body:has(#pad:not(.hide)) .gauges .g b{font-size:17px}body:has(#pad:not(.hide)) .gauges .g small{font-size:10px;white-space:nowrap}body:has(#pad:not(.hide)) #pad{bottom:calc(64px + env(safe-area-inset-bottom))!important}
+#boost{bottom:124px!important}#strike{bottom:238px!important}#pad{bottom:112px!important}body.padOn .gauges{bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:10px;gap:8px}body.padOn .gauges .g{flex:1;min-width:0;flex-direction:row;justify-content:center;gap:6px;padding:7px 6px 6px;clip-path:polygon(7% 0,93% 0,100% 30%,100% 100%,0 100%,0 30%)}body.padOn .gauges .g .gi{width:16px;height:16px;margin:0}body.padOn .gauges .g b{font-size:17px}body.padOn .gauges .g small{font-size:10px;white-space:nowrap}body.padOn #pad{bottom:calc(64px + env(safe-area-inset-bottom))!important}
 
 .sndNote{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;font-size:12.5px;font-weight:500;color:var(--gold);opacity:.9}
 
@@ -1194,6 +1194,8 @@ function houbaraBuild(g){const root=g.scene;root.updateMatrixWorld(true);const b
 function parkReal(patrolLo,X){const S=fest.pkSlots;if(!S||!patrolLo)return;const K=[[patrolLo,5.3,0,1],[X.none,0,0,0]].filter(k=>k[0]&&k[1]),L=K.map(()=>[]),pal=[0xffffff,0xffffff,0xffffff,0xf1eee6,0xe3dccb,0xbfc1c3,0x6d6f73,0x8a8d91,0x9ea2a6,0x7b1c1a,0x2a4677],R=dayRng('park');
  const KF=[],LF=KF.map(()=>[]);S.forEach(sl=>{const [x,z,ry]=sl;let r=R(),k=0;const far=sl.far&&KF.length,KK=far?KF:K,LL=far?LF:L;for(;k<KK.length-1;k++){r-=KK[k][3];if(r<0)break}const ox=(R()-.5)*.7,oz=(R()-.5)*.9;LL[k].push({m:sl.length>3?mat(x,H(x,z)-.08,z,ry,1,1,1,sl[3],sl[4]):mat(x+ox,H(x+ox,z+oz),z+oz,ry+(R()-.5)*.12+(R()<.08?Math.PI:0),1),c:new THREE.Color(KK[k][0]===X.logcl||KK[k][0]===X.xgcl?pal[(R()*5)|0]:pal[(R()*pal.length)|0])})});
  K.forEach((k,i)=>{if(L[i].length)fest.add(instGLB(k[0],L[i],k[1],{tint:true,ry:k[2],double:true}))});KF.forEach((k,i)=>{if(LF[i].length)fest.add(instGLB(k[0],LF[i],k[1],{tint:true,ry:k[2]}))});fest.remove(fest.pk)}
+// بدال :has في الستايل (كان يبطّي الصفحة كل فريم): كلاس على body يتبدل لين يطلع أو يختفي الدواسات أو بطاقة النتيجة
+{const w=(id,c)=>{const el=document.getElementById(id);if(!el)return;const f=()=>document.body.classList.toggle(c,!el.classList.contains('hide'));new MutationObserver(f).observe(el,{attributes:true,attributeFilter:['class']});f()};w('pad','padOn');w('res','resOn')}
 // سطر المعلومات تحت ساعة اللعبة دايماً، مهما كان ارتفاع شريط المتصفح فوق
 {const ck=document.querySelector('#hud .clock')||document.querySelector('.clock'),pl=$('#place');const fit=()=>{if(!ck||!pl||!ck.offsetHeight)return;const hr=$('#hud').getBoundingClientRect(),r=ck.getBoundingClientRect();pl.style.top=Math.round(r.bottom-hr.top+6)+'px'};if(ck&&window.ResizeObserver)new ResizeObserver(fit).observe(ck);addEventListener('resize',fit);setInterval(fit,1000);fit()}
 // طلاء فخم للسيارة: لمعة وانعكاس على الصبغ والزجاج، وخيار الأسود البلاتينيوم
@@ -1571,7 +1573,11 @@ function menuCam(t){const bx=MN.x,bz=MN.z,g=H(bx,bz),by=g+HAND.y,setup=mEl.datas
 pickMode(st.mode);
 const assetsReady=loadAssets().catch(e=>console.error('assets',e));
 let last=performance.now(),mt=0;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(st.phase==='menu'){mt+=dt;menuCam(mt)}else if(st.phase!=='done'&&st.phase!=='foul')update(dt);else idle(dt);sndUpd(dt);renderer.render(scene,cam);if(!TEST)requestAnimationFrame(frame)}
+let lastR=0;const covered=()=>!$('#how').classList.contains('hide')||!$('#board').classList.contains('hide');
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;let draw=true;if(st.phase==='menu'){mt+=dt;menuCam(mt);draw=!covered()&&now-lastR>=40}else if(st.phase!=='done'&&st.phase!=='foul')update(dt);else{idle(dt);draw=!covered()}sndUpd(dt);if(draw){renderer.render(scene,cam);lastR=now}if(!TEST)requestAnimationFrame(frame)}
+// الضغطات اللي تتأخر وتوصل بعد ما تتبدل الشاشة ما تنحسب على الزر الجديد
+{let uiT=0;const mark=()=>{uiT=performance.now()},mo=new MutationObserver(mark);['menu','how','board','res'].forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['class','data-step']})});
+ document.addEventListener('click',e=>{if(e.isTrusted&&e.timeStamp<uiT+350&&e.target.closest&&e.target.closest('#menu,#how,#board,#res')){e.stopImmediatePropagation();e.preventDefault()}},true)}
 if(TEST){window.__tair={THREE,renderer,get pigeon(){return pigeon},pigeonLook,hbNear,driveGas:(g,v)=>{PAD.g=g>0?g:0;PAD.b=g<0?-g:0;PAD.l=v<0?-v:0;PAD.r=v>0?v:0},render:()=>{sky.position.copy(cam.position);renderer.render(scene,cam)},menu:(t,n=1)=>{for(let i=0;i<n;i++){mt+=t/n;menuCam(mt)}renderer.render(scene,cam)},GH,ghostSet,ghostDecode,ghostEncode,replayStart,photoOpen,photoShot,boardOpen,award,netSubmit,PID,sb,get car(){return huntCar},huntRelease,HUNT,TRK,driveStep,setTime,col,colRay,colBird,crowd,movers,get unhand(){return unhand},scene,field,cam,snd,sndInit,sndUpd,say,live,st,inp,start,pickMode,H,RACE,MOREEB,assetsReady,isLoaded:()=>loaded,step(n,dt,draw=true){for(let i=0;i<n;i++){if(st.phase==='menu'){mt+=dt;menuCam(mt)}else if(st.phase!=='done'&&st.phase!=='foul')update(dt);else idle(dt)}if(draw)renderer.render(scene,cam)},launch,finishInfo:()=>st.res};window.__tair.step(1,.016)}
 else requestAnimationFrame(frame);
 </script>
