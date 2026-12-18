@@ -1117,6 +1117,7 @@ const inp={boost:false,x:0,y:0,tx:0,ty:0,tilt:false,tiltX:0,tiltY:0,keys:{}};
 const store={get(k,d){try{const v=localStorage.getItem('tair.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tair.'+k,JSON.stringify(v))}catch(e){}}};
 // يوم الإطلاق: يمسح بيانات التجارب المحفوظة في الجهاز مرة وحدة
 try{if(localStorage.getItem('tair.launch')!=='2026-12-18'){Object.keys(localStorage).filter(k=>k.startsWith('tair.')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('tair.launch','2026-12-18')}}catch(e){}
+try{if(!localStorage.getItem('tair.hfix1')){Object.keys(localStorage).filter(k=>k.startsWith('tair.offh.')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('tair.hfix1','1')}}catch(e){}
 const fmt=t=>t.toFixed(3);
 
 function placeBird(){bird.position.set(st.x,st.y,st.z);bird.rotation.set(st.pitch,-st.yaw,-st.roll)}
