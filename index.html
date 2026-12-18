@@ -228,10 +228,9 @@ body.bino #release{bottom:250px}
 #boost span{position:relative}#boost.on::before{background:radial-gradient(circle at 35% 30%,#fff1c9,#e8a94a)}#boost.empty::before{background:#5a4a38}
 #strike{pointer-events:auto;position:absolute;bottom:200px;right:12px;padding:13px 20px;font-size:17px;font-weight:700;color:#fff;background:var(--ember);clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);animation:pulse .5s infinite alternate;touch-action:none}
 @keyframes pulse{to{transform:scale(1.1);filter:brightness(1.25)}}
-#arrow{position:absolute;left:0;top:0;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:26px solid var(--gold);margin:-13px 0 0 -13px;filter:drop-shadow(0 0 6px rgba(0,0,0,.7))}
+#arrow{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}#arrow i{position:absolute;left:-21px;top:-25px;width:42px;height:49px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 56'%3E%3Cpath d='M24 2 L46 30 L32 30 L32 54 L16 54 L16 30 L2 30 Z' fill='%23f2c66d' stroke='%231a1206' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(0,0,0,.75));animation:arNud .8s ease-in-out infinite}@keyframes arNud{0%,100%{transform:translateY(3px)}50%{transform:translateY(-5px)}}
 #ret{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid var(--gold);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 #ret.hot{border-color:var(--ember);border-width:3px}
-#pdir{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}#pdir i{position:absolute;left:-9px;top:-9px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #fff3cf;filter:drop-shadow(0 0 4px rgba(0,0,0,.8))}
 #stick i{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:rgba(232,194,122,.75)}
 </style>
 <section id="hud" class="hide">
@@ -240,7 +239,7 @@ body.bino #release{bottom:250px}
   <div id="place"></div>
   <div id="cue"></div>
   <div id="stick" class="hide"><i></i></div>
-  <div id="ret" class="hide"></div><div id="arrow" class="hide"></div><div id="pdir" class="hide"><i></i></div>
+  <div id="ret" class="hide"></div><div id="arrow" class="hide"><i></i></div>
   <button id="strike" class="hide">انقضّ</button>
   
   <button id="release" class="hide">هدّ الطير</button>
@@ -1206,7 +1205,7 @@ const TLOG=(()=>{let n=0;const sent=new Set();const ua=navigator.userAgent.slice
  {let lastB=null,cnt=0,t=0;document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.mode,.bird');if(!b)return;const id=b.id||b.dataset.m||b.dataset.t||b.className.slice(0,20);const now=performance.now();if(id===lastB&&now-t<1500)cnt++;else cnt=1;lastB=id;t=now;if(cnt===3)send('rage',id,{ph:st.phase,mode:st.mode},'r'+id)},true)}
  const pf={};return {send,frame(dt){if(st.phase==='menu'||st.phase==='done'||document.hidden)return;const m=st.mode;const q=pf[m]||(pf[m]={n:0,s:0,slow:0,t:0,done:false});if(q.done)return;q.n++;q.s+=dt;if(dt>.05)q.slow++;if(q.s>20){q.done=true;send('perf',m,{fps:Math.round(q.n/q.s),slow:Math.round(q.slow/q.n*100),tris:renderer.info.render.triangles},'f'+m)}}}})();
 // التحديث بروحه: إذا نزلت نسخة جديدة والصفحة مفتوحة (أو منزلة على الشاشة الرئيسية) تتحدث أول ما يرجع اللاعب للقائمة
-const BUILD='1797603774';{let pend=false;const chk=async()=>{if(TEST)return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD)pend=true}catch(e){}if(pend&&st.phase==='menu'&&$('#board').classList.contains('hide')&&(document.activeElement||{}).tagName!=='INPUT')location.reload()};setInterval(chk,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',chk);setInterval(()=>{if(pend&&st.phase==='menu'&&$('#board').classList.contains('hide')&&(document.activeElement||{}).tagName!=='INPUT')location.reload()},3000)}
+const BUILD='1797603838';{let pend=false;const chk=async()=>{if(TEST)return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD)pend=true}catch(e){}if(pend&&st.phase==='menu'&&$('#board').classList.contains('hide')&&(document.activeElement||{}).tagName!=='INPUT')location.reload()};setInterval(chk,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',chk);setInterval(()=>{if(pend&&st.phase==='menu'&&$('#board').classList.contains('hide')&&(document.activeElement||{}).tagName!=='INPUT')location.reload()},3000)}
 // سطر المعلومات تحت ساعة اللعبة دايماً، مهما كان ارتفاع شريط المتصفح فوق
 {const ck=document.querySelector('#hud .clock')||document.querySelector('.clock'),pl=$('#place');const fit=()=>{if(!ck||!pl||!ck.offsetHeight)return;const hr=$('#hud').getBoundingClientRect(),r=ck.getBoundingClientRect();pl.style.top=Math.round(r.bottom-hr.top+6)+'px'};if(ck&&window.ResizeObserver)new ResizeObserver(fit).observe(ck);addEventListener('resize',fit);setInterval(fit,1000);fit()}
 // طلاء فخم للسيارة: لمعة وانعكاس على الصبغ والزجاج، وخيار الأسود البلاتينيوم
@@ -1423,11 +1422,9 @@ function pigeonStep(dt){const p=st.pg,dx=st.x-p.x,dy=st.y-p.y,dz=st.z-p.z,d=Math
  if(d<LV().catch)strikeStart({ok:true,time:st.t});else if(dl<45)finish({ok:false,why:'الحمامة ردّت برجها سالمة'});else if(st.t>80)finish({ok:false,why:'خلص الوقت والحمامة بعدها تطير'})}
 const LVS={easy:{cruise:16.5,flee:18.5,turn:1.55,jink:1.9,catch:5,n:'سهل'},hard:{cruise:19.5,flee:22,turn:2.15,jink:1.3,catch:4,n:'صعب'}},LV=()=>LVS[st.level];
 const bEl=$('#boost'),sEl=$('#strike'),aEl=$('#arrow'),rEl=$('#ret'),_p=new THREE.Vector3();
-const _q=new THREE.Vector3(),pdEl=$('#pdir');new MutationObserver(()=>{if(rEl.classList.contains('hide'))pdEl.classList.add('hide')}).observe(rEl,{attributes:true,attributeFilter:['class']});
 function aimUpd(p,d){_p.set(p.x,p.y,p.z).project(cam);const w=innerWidth,h=innerHeight,behind=_p.z>1;let nx=_p.x,ny=_p.y;if(behind){nx=-nx;ny=-ny}
  const on=!behind&&Math.abs(nx)<.94&&Math.abs(ny)<.9;
- // سهم اتجاه طيران الحمامة أو الحبارى جنب الدائرة
- {let shown=false;if(on&&p.v>1&&p.yaw!=null){const cp=Math.cos(p.pitch||0),k=.5;_q.set(p.x+Math.sin(p.yaw)*cp*p.v*k,p.y+Math.sin(p.pitch||0)*p.v*k,p.z-Math.cos(p.yaw)*cp*p.v*k).project(cam);if(_q.z<1){const sx=(nx*.5+.5)*w,sy=(-ny*.5+.5)*h,ex=(_q.x*.5+.5)*w,ey=(-_q.y*.5+.5)*h,dx=ex-sx,dy=ey-sy,L=Math.hypot(dx,dy);if(L>2){const ux=dx/L,uy=dy/L;pdEl.style.transform=`translate(${sx+ux*36}px,${sy+uy*36}px) rotate(${Math.atan2(ux,-uy)}rad)`;shown=true}}}pdEl.classList.toggle('hide',!shown)}
+
  if(on){rEl.classList.remove('hide');aEl.classList.add('hide');rEl.style.transform=`translate(${(nx*.5+.5)*w}px,${(-ny*.5+.5)*h}px)`}
  else{rEl.classList.add('hide');aEl.classList.remove('hide');const a=Math.atan2(ny,nx),R=Math.min(w,h)*.4;aEl.style.transform=`translate(${w/2+Math.cos(a)*R}px,${h/2-Math.sin(a)*R*1.25}px) rotate(${Math.PI/2-a}rad)`}
  const f=fwd(),dot=((p.x-st.x)*f.x+(p.y-st.y)*f.y+(p.z-st.z)*f.z)/Math.max(d,.01),can=d<26&&dot>.72&&st.dash<=0;rEl.classList.toggle('hot',can);sEl.classList.toggle('hide',!can);st.canStrike=can}
