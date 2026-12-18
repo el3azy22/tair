@@ -319,7 +319,7 @@ body.bino #release{bottom:250px}
 </section>
 
 <style id="kit">
-#boost{bottom:124px!important}#strike{bottom:238px!important}#pad{bottom:112px!important}
+#boost{bottom:124px!important}#strike{bottom:238px!important}#pad{bottom:112px!important}body:has(#pad:not(.hide)) .gauges{display:none}body:has(#pad:not(.hide)) #pad{bottom:calc(22px + env(safe-area-inset-bottom))!important}
 
 .sndNote{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;font-size:12.5px;font-weight:500;color:var(--gold);opacity:.9}
 
@@ -1241,13 +1241,15 @@ function driveStep(dt){const c=st.car,drive=st.phase==='drive'||st.phase==='pick
  c.yaw+=steer*clamp(c.v/7,-1,1)*.95*dt;c.x+=hx*c.v*dt;c.z+=hz*c.v*dt;
  // الشجيرات صلبة: السيارة ما تمر داخلها
  {const nx=Math.sin(c.yaw),nz=-Math.cos(c.yaw);for(const q of HUNT.shrubs){if(Math.abs(q.x-c.x)>6||Math.abs(q.z-c.z)>6)continue;for(const o of[1.7,0,-1.7]){const px=c.x+nx*o,pz=c.z+nz*o,dx=px-q.x,dz=pz-q.z,rr=q.s*.95+1.05;if(dx*dx+dz*dz<rr*rr){const d=Math.hypot(dx,dz)||1,push=rr-d;c.x+=dx/d*push;c.z+=dz/d*push;if(Math.abs(c.v)>3.5){c.v*=-.22;if(!st.bumpT||st.t-st.bumpT>1.6){st.bumpT=st.t;say('صدمت شجرة','لف عنها',1200)}}else c.v*=.6;break}}}}
+ // الطير وصيدته على الأرض: السيارة ما تدوسهم
+ if(st.phase==='pickup'){const nx=Math.sin(c.yaw),nz=-Math.cos(c.yaw);for(const o of[2.3,1.2,0,-1.2,-2.3]){const px=c.x+nx*o,pz=c.z+nz*o,dx=px-st.x,dz=pz-st.z,rr=2.6;if(dx*dx+dz*dz<rr*rr){const d=Math.hypot(dx,dz)||1,push=rr-d;c.x+=dx/d*push;c.z+=dz/d*push;c.v=0;break}}}
  const dr=Math.hypot(c.x-HUNT.x,(c.z-HUNT.z)*1.12);if(dr>HUNT.r+120){const k=(HUNT.r+120)/dr;c.x=HUNT.x+(c.x-HUNT.x)*k;c.z=HUNT.z+(c.z-HUNT.z)*k;c.v*=.4;if(!st.edgeT||st.t-st.edgeT>4){st.edgeT=st.t;say('ارجع للسيح','الحبارى ما تطلع برا السيح',1500)}}
  carPose(dt);
  $('#gSpd').textContent=Math.round(Math.abs(c.v)*3.6);$('#gAlt').textContent=st.got;
  if(st.phase==='unhood'){st.uh-=dt;if(st.uh<=0)huntLaunch();return}
  if(st.phase==='pickup'){const k=st.sk,d=Math.hypot(st.x-c.x,st.z-c.z);mantle(dt);placeBird();preyAt();$('#gMid').textContent=Math.round(d);$('#gMidL').textContent='متر عن الطير';arrowTo(st.x,st.y+.5,st.z);
   if(d<9&&Math.abs(c.v)<2){st.got++;$('#gAlt').textContent=st.got;bird.visible=false;pigeon.visible=false;aEl.classList.add('hide');st.sk=null;sfx('cheer',.5);say('شلّيت الطير','صيدة رقم '+st.got,2200);st.phase='drive';$('#gMidL').textContent='متر عن الحبارى';if(!st.hb.some(h=>h.st==='hide'))setTimeout(()=>huntEnd('صدت كل الحبارى'),1200)}
-  else $('#place').textContent=d<9?'وقّف السيارة':'روح عند الطير وشلّه';return}
+  else $('#place').textContent=d<9?'وقّف السيارة':'روح عند الطير وشلّه · '+Math.round(d)+' متر';return}
  // الأثر والحبارى
  const [hb,d]=hbNear();st.trkT-=dt;if(st.trkT<=0){st.trkT=.2;let on=null,md=1e9;for(const h of st.hb){if(h.st!=='hide')continue;h.trail.forEach((q,i)=>{const e=Math.hypot(q[0]-c.x,q[1]-c.z);if(e<md){md=e;on=[h,i]}})}st.trk=md<12?on:null;st.trkD=md;st.trkN=on}
  let msg=st.trkD<12?'على أثر حبارى · كمّل وراه':'أقرب أثر · '+Math.round(st.trkD)+' متر';
