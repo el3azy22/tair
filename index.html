@@ -44,6 +44,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pf-line{height:1px;background:linear-gradient(90deg,transparent,rgba(232,194,122,.45),transparent);margin:13px 0 8px}
 .pf-src{display:block;text-align:center;font-size:10.5px;font-weight:500;color:rgba(246,234,214,.55);text-decoration:none}
 .ownNote{display:block;margin:-2px 2px 8px;font-size:10.5px;color:rgba(246,234,214,.55);text-align:right}#oname.locked{color:var(--gold);opacity:.9;background-image:linear-gradient(90deg,rgba(232,194,122,.08),transparent)}
+.acts button.chalB{display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;padding:14px 6px;color:#1a1206;background:linear-gradient(180deg,#fbe3a6,#e0a24a);box-shadow:0 0 24px rgba(232,194,122,.45)}.acts button.chalB svg{width:22px;height:22px;color:#1a1206}
 </style>
 </head>
 <body>
@@ -299,8 +300,9 @@ body.bino #release{bottom:250px}
     <div class="big" id="rBig"></div>
     <p id="rLine1"></p><p id="rLine2"></p><p id="rLine3"></p>
     <div class="acts">
+      <button class="pri chalB hide" id="rChal"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 12.2 20 4.4l-4.6 15.4-4.2-6.1z" fill="currentColor" fill-opacity=".25"/><path d="M11.2 13.7 20 4.4"/></svg><span class="lb">تحدّى خويك</span></button>
       <button class="pri" id="rAgain">مرة ثانية</button>
-      <button id="rShare">انسخ النتيجة</button>
+      <button id="rShare"><span class="lb">شارك النتيجة</span></button>
       <button id="rReplay">إعادة الشوط</button>
       <button id="rPhoto">صورة للنشر</button>
       <button id="rBoard">الترتيب</button>
@@ -1267,7 +1269,7 @@ function raceExtra(dt){if(st.mode==='race'&&(st.phase==='fly'||st.phase==='strik
 // إرسال النتيجة، ونتايج ما وصلت تنرسل في الزيارة الياية
 async function netSubmit(mode,time,score){const body={p_mode:mode,p_player:PID,p_name:(st.name||st.type.n).slice(0,24),p_owner:(st.owner||'').slice(0,24),p_bird:st.type.id,p_ms:Math.round(time*1000),p_score:score,p_ghost:mode==='race'&&st.rec?ghostEncode(st.rec,time):null};
  const el=$('#rLine3');el.textContent='يرسل نتيجتك للترتيب…';const r=await sb('/rpc/tair_submit',body);
- if(typeof r==='number'){store.set('lastid.'+mode+'.'+DAYKEY(),r);st.lastId=r;if(st.owner)ownerLock(st.owner);await rankLine(mode)}
+ if(typeof r==='number'){store.set('lastid.'+mode+'.'+DAYKEY(),r);st.lastId=r;if(st.owner)ownerLock(st.owner);if(mode==='race')$('#rChal').classList.remove('hide');await rankLine(mode)}
  else if(r&&r.err){if(r.err==='name taken'){if(mode==='race'){const h=store.get('offs',[]).filter(o=>o.d!==DAYKEY());store.set('offs',h)}el.textContent='اسم المالك «'+st.owner+'» مستخدم من لاعب ثاني. غيّره وهدّ الرسمي من جديد'}else el.textContent=r.err==='already'?'شوطك الرسمي لليوم منحسب من قبل':'ما انحسبت النتيجة في الترتيب'}
  else{const q=store.get('pend',[]);q.push({...body,d:DAYKEY()});store.set('pend',q.slice(-6));el.textContent='ما في نت الحين. النتيجة بتنرسل يوم ترجع للعبة'}}
 async function rankLine(mode){const [d,se]=await Promise.all([sb('/rpc/tair_rank',{p_mode:mode,p_scope:'day',p_player:PID}),sb('/rpc/tair_rank',{p_mode:mode,p_scope:'season',p_player:PID})]);const a=Array.isArray(d)&&d[0],b=Array.isArray(se)&&se[0];
@@ -1366,8 +1368,8 @@ function finish(r){if(st.mode==='mqnas')return huntFinish(r);st.phase='done';st.
   $('#rLine2').innerHTML=rec?'<span class="rec">أحسن زمن لك</span>':'أحسن زمن لك '+fmt(best)}
  else{$('#rBig').textContent='—';$('#rLine1').textContent=r.why;$('#rLine2').textContent=wasOff?'هدّتك الرسمية اليوم ما انحسبت. الشوط الياي باجر':'حاول مرة ثانية'}
  if(wasOff&&r.ok)$('#rLine2').innerHTML='<span class="rec">زمنك الرسمي لشوط اليوم</span> · '+titleOf();
- $('#rLine3').textContent='';if(m==='race'&&wasOff&&r.ok)netSubmit('race',r.time,0);achAfter(r);$('#rReplay').classList.toggle('hide',!(m==='race'&&st.rec&&st.rec.length>20));
- $('#rShare').classList.toggle('hide',!r.ok);setTimeout(()=>{if(st.phase==='done')$('#res').classList.remove('hide')},st.sk?380:r.ok?900:500)}
+ $('#rLine3').textContent=m==='race'&&!wasOff&&r.ok?'تبا تتحدى خويك؟ رابط التحدي يطلع من شوطك الرسمي':'';$('#rChal').classList.add('hide');if(m==='race'&&wasOff&&r.ok)netSubmit('race',r.time,0);achAfter(r);$('#rReplay').classList.toggle('hide',!(m==='race'&&st.rec&&st.rec.length>20));
+ $('#rShare').classList.toggle('hide',!r.ok);setTimeout(()=>{if(st.phase==='done'){$('#res').classList.remove('hide');$('#say').classList.remove('on')}if(st.phase==='done')$('#res').classList.remove('hide')},st.sk?380:r.ok?900:500)}
 function huntFinish(r){st.phase='done';padEl.classList.add('hide');st.res=r;[sEl,aEl,rEl,relEl].forEach(e=>e.classList.add('hide'));const best=store.get('best.mqnas',null);let rec=false;
  if(r.ok&&(!best||r.n>best.n||(r.n===best.n&&r.time<best.t))){store.set('best.mqnas',{n:r.n,t:+r.time.toFixed(1)});rec=true}
  if(r.ok)sfx('cheer',.6);const nm=st.name||st.type.n,ow=st.owner?' · المالك: '+esc(st.owner):'';
@@ -1375,7 +1377,7 @@ function huntFinish(r){st.phase='done';padEl.classList.add('hide');st.res=r;[sEl
  $('#rLine1').innerHTML=r.ok?'الطير: '+esc(nm)+ow+'<br>صاد '+r.n+' حبارى في '+fmtT(r.time):esc(r.why||'')+'<br>ما صدت ولا حبارى';
  $('#rLine2').innerHTML=rec?'<span class="rec">أحسن مقناص لك</span>':best?'أحسن مقناص لك: '+best.n+' حبارى في '+fmtT(best.t):'حاول مرة ثانية';
  $('#rLine3').textContent='';if(r.ok)netSubmit('mqnas',r.time,r.n);achAfter(r);$('#rReplay').classList.add('hide');
- $('#rShare').classList.toggle('hide',!r.ok);setTimeout(()=>{if(st.phase==='done')$('#res').classList.remove('hide')},700)}
+ $('#rShare').classList.toggle('hide',!r.ok);setTimeout(()=>{if(st.phase==='done'){$('#res').classList.remove('hide');$('#say').classList.remove('on')}if(st.phase==='done')$('#res').classList.remove('hide')},700)}
 // يد الصقّار: المنقلة والقبضة تندار وتنمد لبرا وقدام عشان الطير يوقف بالعرض فوقها بعيد عن الجسم، والكم ينمد وراها
 const ARM={E:[.26,0],a:[-.616,.787],E0:[.206,.036],phi:.865,b:[.2,.98],ext:.12};
 function armT(x,z){const c=Math.cos(ARM.phi),n=Math.sin(ARM.phi),dx=x-ARM.E[0],dz=z-ARM.E[1];return [ARM.E[0]+dx*c+dz*n+ARM.b[0]*ARM.ext,ARM.E[1]-dx*n+dz*c+ARM.b[1]*ARM.ext]}
@@ -1463,7 +1465,10 @@ function toMenu(){if(st.offLive&&st.phase==='fly'){store.set('off.'+DAYKEY(),{t:
 $('#go').addEventListener('click',start);
 {const c=new URLSearchParams(location.search).get('c');if(c&&/^\d+$/.test(c))challengeLoad(c).then(ok=>{if(ok){pickMode('race');st.official=false;heatUI();chalUI()}});setTimeout(()=>{flushPend();boardPeek()},2500)}
 $('#rAgain').addEventListener('click',start);$('#rMenu').addEventListener('click',toMenu);$('#quit').addEventListener('click',toMenu);
-$('#rShare').addEventListener('click',async e=>{const r=st.res;if(!r||!r.ok)return;const txt=st.mode==='mqnas'?'طيري «'+(st.name||st.type.n)+'» صاد '+r.n+' حبارى في مقناص «طير ليوا»\nتقدر تتعداني؟\nel3azy.com/tair':(st.mode==='race'?'طيري «'+(st.name||st.type.n)+'» قطع 400 متر في '+fmt(r.time)+' ثانية في تلواح «طير ليوا»':'طيري «'+(st.name||st.type.n)+'» صاد الحمامة في '+fmt(r.time)+' ثانية في هدد «طير ليوا»')+'\nتقدر تكسر زمني؟\n'+(st.mode==='race'&&store.get('lastid.race.'+DAYKEY(),0)?SITE+'?c='+store.get('lastid.race.'+DAYKEY(),0):'el3azy.com/tair');try{await navigator.clipboard.writeText(txt);e.target.textContent='انتسخت'}catch(err){e.target.textContent='ما انتسخت'}setTimeout(()=>e.target.textContent='انسخ النتيجة',1600)});
+async function shareOut(btn,text,url,okMsg){const lb=btn.querySelector('.lb')||btn,old=lb.textContent;try{if(navigator.share){await navigator.share({text,url});return}}catch(err){if(err&&err.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);lb.textContent=okMsg}catch(err){lb.textContent='ما انتسخ'}setTimeout(()=>lb.textContent=old,2200)}
+$('#rShare').addEventListener('click',e=>{const r=st.res;if(!r||!r.ok)return;const nm=st.name||st.type.n;const txt=st.mode==='mqnas'?'طيري «'+nm+'» صاد '+r.n+' حبارى في مقناص «طير ليوا» 🦅\nتقدر تتعداني؟':(st.mode==='race'?'طيري «'+nm+'» قطع 400 متر في '+fmt(r.time)+' ثانية في تلواح «طير ليوا» 🦅':'طيري «'+nm+'» صاد الحمامة في '+fmt(r.time)+' ثانية في هدد «طير ليوا» 🦅')+(st.mode==='mqnas'?'':'\nتقدر تكسر زمني؟');shareOut(e.currentTarget,txt,SITE,'انتسخت النتيجة')});
+$('#rChal').addEventListener('click',e=>{const id=store.get('lastid.race.'+DAYKEY(),0),r=st.res;if(!id||!r)return;const who=st.owner||st.name||st.type.n;shareOut(e.currentTarget,'«'+who+'» يتحداك في تلواح «طير ليوا» 🦅\nزمني '+fmt(r.time)+' ثانية… تقدر تسبق طيري؟',SITE+'?c='+id,'انتسخ رابط التحدي، أرسله لخويك')});
 // التحكم: إصبع، كيبورد، إمالة
 const stick=$('#stick');let pid=null,ox=0,oy=0;
 canvas.addEventListener('pointerdown',e=>{if(st.phase==='ready'){cue('فاول','هدّيت قبل الإشارة');st.phase='foul';setTimeout(()=>{if(st.phase==='foul')setupMode()},1300);return}if(st.phase==='signal'){launch();return}if(st.phase!=='fly'&&st.phase!=='drive'&&st.phase!=='pickup')return;pid=e.pointerId;ox=e.clientX;oy=e.clientY;stick.style.left=ox+'px';stick.style.top=oy+'px';stick.classList.remove('hide');stick.firstElementChild.style.transform=''});
