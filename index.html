@@ -318,6 +318,8 @@ body.bino #release{bottom:250px}
 </section>
 
 <style id="kit">
+#boost{bottom:124px!important}#strike{bottom:238px!important}#pad{bottom:112px!important}
+
 .sndNote{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;font-size:12.5px;font-weight:500;color:var(--gold);opacity:.9}
 
 .mode{height:96px!important}.mode.on{height:114px!important}.mode .mi{width:34px!important;height:34px!important;margin-bottom:6px!important}.mode strong{font-size:16px!important}
@@ -1437,7 +1439,7 @@ function seamless(b){const c=snd.ctx,sr=b.sampleRate,cut=Math.floor(sr*.08),X=Ma
 async function sndInit(){if(snd.ctx){if(snd.ctx.state==='suspended')snd.ctx.resume();return}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=snd.ctx=new AC();snd.master=c.createGain();snd.master.gain.value=snd.mode===2?0:1;snd.master.connect(c.destination);
  if(!window.TAIR_SND)await new Promise(r=>{const s=document.createElement('script');s.src='assets/audio.js';s.onload=s.onerror=r;document.head.appendChild(s)});
  const P=window.TAIR_SND||{};await Promise.all(Object.keys(P).map(k=>new Promise(r=>{try{const b=Uint8Array.from(atob(P[k]),ch=>ch.charCodeAt(0));c.decodeAudioData(b.buffer,x=>{snd.buf[k]=x;r()},()=>r())}catch(e){r()}})));
- for(const k of ['wind','wings','crowd','engine','fw','music','e_idle','e_drive'])if(snd.buf[k]){const g=c.createGain();g.gain.value=0;g.connect(snd.master);const s=c.createBufferSource();s.buffer=k==='music'?snd.buf[k]:seamless(snd.buf[k]);s.loop=true;s.connect(g);s.start();snd.loop[k]={g,s}}
+ for(const k of ['wind','wings','crowd','engine','fw','music','e_idle','e_drive','revs'])if(snd.buf[k]){const g=c.createGain();g.gain.value=0;g.connect(snd.master);const s=c.createBufferSource();s.buffer=k==='music'?snd.buf[k]:seamless(snd.buf[k]);s.loop=true;s.connect(g);s.start();snd.loop[k]={g,s}}
  // ملفات اختيارية يضيفها صاحب الصفحة في مجلد assets: صوت المعلق
  if(!TEST)for(const k of ['vo_start','vo_lure']){const a=new Audio();a.preload='auto';a.addEventListener('canplaythrough',()=>{snd.opt[k]=a;a.muted=snd.mode===2},{once:true});a.addEventListener('error',()=>{},{once:true});a.src='assets/'+k+'.mp3'}
  snd.ready=true;if(snd.buf.intro&&!snd.introDone&&st.phase==='menu'){snd.introDone=true;const g=c.createGain();g.gain.value=1;g.connect(snd.master);const s=c.createBufferSource();s.buffer=snd.buf.intro;s.connect(g);s.start();snd.intro={g,s};s.onended=()=>{snd.intro=null}}}
@@ -1451,6 +1453,7 @@ function sndUpd(dt){if(!snd.ready)return;const L=snd.loop,t=snd.ctx.currentTime,
  set('engine',Math.pow(clamp(1-Math.hypot(px,pz+200)/820,0,1),1.6)*.55*hi);set('fw',night?.5:0);
  if(st.mode==='mqnas'&&st.car&&!menu&&st.phase!=='done'){const cv=Math.abs(st.car.v);const far=st.phase==='fly'||st.phase==='strike'?.35:1,u=Math.min(1,cv/18);set('engine',0);set('e_idle',(.55*(1-u)+.12)*far);set('e_drive',(.08+.62*u)*far);rate('e_idle',1+Math.min(.12,cv/60));rate('e_drive',.9+Math.min(.22,cv/90));if(!fly)set('wind',.2+cv/60)}
  if(st.mode!=='mqnas'||menu||st.phase==='done'){set('e_idle',0);set('e_drive',0)}
+ set('revs',st.mode==='free'&&fly?Math.max(.22,Math.pow(clamp(1-Math.hypot(px,pz+200)/1500,0,1),1.2))*.85*(.55+.45*hi):0);
  set('music',snd.mode===0?(menu?.5:st.phase==='done'?.3:.13):0);
  if(menu){snd.bellT-=dt;if(snd.bellT<0){snd.bellT=5+Math.random()*6;sfx('bells',.5)}}
 }
