@@ -1054,6 +1054,8 @@ function setTime(n){const dusk=n==='dusk';n=n===true;night=n;const u=sky.materia
 const st={stam:1,dash:0,level:'easy',owner:'',mode:'race',phase:'menu',t:0,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,v:0,ph:0,type:TYPES[0],name:'',sig:0,react:0,res:null,pg:{x:0,y:0,z:0,yaw:0,pitch:0,next:0,v:21},camP:new THREE.Vector3(),camL:new THREE.Vector3(),freeT:0,shape:0,shapeT:0};
 const inp={boost:false,x:0,y:0,tx:0,ty:0,tilt:false,tiltX:0,tiltY:0,keys:{}};
 const store={get(k,d){try{const v=localStorage.getItem('tair.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tair.'+k,JSON.stringify(v))}catch(e){}}};
+// يوم الإطلاق: يمسح بيانات التجارب المحفوظة في الجهاز مرة وحدة
+try{if(localStorage.getItem('tair.launch')!=='2026-12-18'){Object.keys(localStorage).filter(k=>k.startsWith('tair.')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('tair.launch','2026-12-18')}}catch(e){}
 const fmt=t=>t.toFixed(3);
 
 function placeBird(){bird.position.set(st.x,st.y,st.z);bird.rotation.set(st.pitch,-st.yaw,-st.roll)}
