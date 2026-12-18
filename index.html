@@ -887,6 +887,16 @@ const TRK={N:2400,n:0};{const c=document.createElement('canvas');c.width=c.heigh
 /* ───────── التصادم: الطير ما يخترق لوحة ولا سيارة ولا أي مجسم ───────── */
 const col={grid:new Map(),dyn:[],cell:48,ray:new THREE.Raycaster(),m:new THREE.Mesh(),hits:[],ready:false,cd:0,n:0},colM=new THREE.Matrix4(),colN=new THREE.Vector3();
 const colKey=(x,z)=>(Math.floor(x/48)+512)*4096+Math.floor(z/48)+512;
+// تقسيم المجسمات المتكررة لقطع حسب المكان: اللي برا الشاشة أو بعيد وايد ما ينرسم
+const CHK=[];function chunkInstances(){const todo=[],m4=new THREE.Matrix4(),p=new THREE.Vector3(),c=new THREE.Color();
+ scene.traverse(o=>{if(!o.isInstancedMesh||o.count<16||o.userData.dyn||o.userData.nochunk)return;for(let q=o;q;q=q.parent)if(q.userData&&q.userData.dyn)return;const g=o.geometry,t=(g.index?g.index.count:g.attributes.position.count)/3;if(t*o.count<30000)return;todo.push([o,t])});
+ for(const [o,t] of todo){const par=o.parent;if(!par)continue;o.updateMatrixWorld(true);const cells=new Map();
+  for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);p.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld);const k=Math.floor(p.x/220)+'_'+Math.floor(p.z/220);let l=cells.get(k);if(!l)cells.set(k,l=[]);l.push(i)}
+  if(cells.size<2){o.computeBoundingSphere();CHK.push({o,t});continue}
+  for(const ids of cells.values()){const n=new THREE.InstancedMesh(o.geometry,o.material,ids.length);n.position.copy(o.position);n.quaternion.copy(o.quaternion);n.scale.copy(o.scale);n.castShadow=o.castShadow;n.receiveShadow=o.receiveShadow;n.renderOrder=o.renderOrder;n.userData={...o.userData,chunk:1};
+   ids.forEach((id,k)=>{o.getMatrixAt(id,m4);n.setMatrixAt(k,m4);if(o.instanceColor){o.getColorAt(id,c);n.setColorAt(k,c)}});n.computeBoundingSphere();par.add(n);CHK.push({o:n,t})}
+  par.remove(o)}
+ scene.onBeforeRender=(r,sc,ca)=>{const cp=ca.position;for(const k of CHK){const o=k.o,b=o.boundingSphere;if(!b)continue;p.copy(b.center).applyMatrix4(o.matrixWorld);const lim=k.t>5000?1400:k.t>500?1600:2600;o.visible=p.distanceTo(cp)-b.radius<lim}}}
 function colBuild(){col.grid.clear();col.dyn.length=0;col.n=0;const sp=new THREE.Sphere(),bx=new THREE.Box3(),mw=new THREE.Matrix4(),sz=new THREE.Vector3(),no=new Set([terrain,sky,stars,bird,pigeon,perch,falconer,lureMan,shadow,unhand,crowd.mesh,fest.line].filter(Boolean));
  const up=(o,f)=>{for(let p=o;p;p=p.parent)if(f(p))return true;return false};scene.updateMatrixWorld(true);
  scene.traverse(o=>{if(!o.isMesh)return;const mt=Array.isArray(o.material)?o.material[0]:o.material;if(!mt||mt.isShaderMaterial||mt.depthWrite===false)return;if(up(o,p=>!p.visible||p.userData.nocol||no.has(p)))return;const g=o.geometry;if(!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingSphere)g.computeBoundingSphere();
@@ -1027,7 +1037,7 @@ async function loadAssets(){
  buildLife(pplTex,patrolLo,X);parkReal(patrolLo,X);
  // تحديث نقاط الإضاءة بعد إضافة أبراج الإنارة
  {const p=[],c=[];for(let i=0;i<lightPts.length;i+=6){p.push(lightPts[i],lightPts[i+1],lightPts[i+2]);c.push(lightPts[i+3],lightPts[i+4],lightPts[i+5])}lpG.setAttribute('position',new THREE.Float32BufferAttribute(p,3));lpG.setAttribute('color',new THREE.Float32BufferAttribute(c,3))}
- if(X.hero||X.lc200)huntCarBuild(X.hero||X.lc200);if(X.houbara)houbaraBuild(X.houbara);colBuild();loaded=true}
+ if(X.hero||X.lc200)huntCarBuild(X.hero||X.lc200);if(X.houbara)houbaraBuild(X.houbara);colBuild();chunkInstances();loaded=true}
 const QUAD_RY=0,PIG_RY=0,FAL_PITCH=0.3,MAN_LEN=0.63;
 
 /* صبح السباق وليل المهرجان */
@@ -1474,7 +1484,7 @@ pickMode(st.mode);
 const assetsReady=loadAssets().catch(e=>console.error('assets',e));
 let last=performance.now(),mt=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(st.phase==='menu'){mt+=dt;menuCam(mt)}else if(st.phase!=='done'&&st.phase!=='foul')update(dt);else idle(dt);sndUpd(dt);renderer.render(scene,cam);if(!TEST)requestAnimationFrame(frame)}
-if(TEST){window.__tair={THREE,hbNear,driveGas:(g,v)=>{PAD.g=g>0?g:0;PAD.b=g<0?-g:0;PAD.l=v<0?-v:0;PAD.r=v>0?v:0},render:()=>{sky.position.copy(cam.position);renderer.render(scene,cam)},menu:(t,n=1)=>{for(let i=0;i<n;i++){mt+=t/n;menuCam(mt)}renderer.render(scene,cam)},GH,ghostSet,ghostDecode,ghostEncode,replayStart,photoOpen,photoShot,boardOpen,award,netSubmit,PID,sb,get car(){return huntCar},huntRelease,HUNT,TRK,driveStep,setTime,col,colRay,colBird,crowd,movers,get unhand(){return unhand},scene,field,cam,snd,sndInit,sndUpd,say,live,st,inp,start,pickMode,H,RACE,MOREEB,assetsReady,isLoaded:()=>loaded,step(n,dt,draw=true){for(let i=0;i<n;i++){if(st.phase==='menu'){mt+=dt;menuCam(mt)}else if(st.phase!=='done'&&st.phase!=='foul')update(dt);else idle(dt)}if(draw)renderer.render(scene,cam)},launch,finishInfo:()=>st.res};window.__tair.step(1,.016)}
+if(TEST){window.__tair={THREE,renderer,hbNear,driveGas:(g,v)=>{PAD.g=g>0?g:0;PAD.b=g<0?-g:0;PAD.l=v<0?-v:0;PAD.r=v>0?v:0},render:()=>{sky.position.copy(cam.position);renderer.render(scene,cam)},menu:(t,n=1)=>{for(let i=0;i<n;i++){mt+=t/n;menuCam(mt)}renderer.render(scene,cam)},GH,ghostSet,ghostDecode,ghostEncode,replayStart,photoOpen,photoShot,boardOpen,award,netSubmit,PID,sb,get car(){return huntCar},huntRelease,HUNT,TRK,driveStep,setTime,col,colRay,colBird,crowd,movers,get unhand(){return unhand},scene,field,cam,snd,sndInit,sndUpd,say,live,st,inp,start,pickMode,H,RACE,MOREEB,assetsReady,isLoaded:()=>loaded,step(n,dt,draw=true){for(let i=0;i<n;i++){if(st.phase==='menu'){mt+=dt;menuCam(mt)}else if(st.phase!=='done'&&st.phase!=='foul')update(dt);else idle(dt)}if(draw)renderer.render(scene,cam)},launch,finishInfo:()=>st.res};window.__tair.step(1,.016)}
 else requestAnimationFrame(frame);
 </script>
 </body>
